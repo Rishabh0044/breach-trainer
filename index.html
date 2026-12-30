@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Breach Trainer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Chakra+Petch:wght@400;600;700&display=swap">
-<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, explore a galaxy map and fight the WARDEN boss, duel a bot or a friend on the same device, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
+<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, explore a galaxy map and fight the WARDEN boss, duel a bot, or a friend on the same device or by room code, in reaction duels, ping pong and light trails, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
 <style>
 :root{--bg:#07100d;--panel:#0d1a15;--line:#1f3b30;--ink:#d7ffe9;--dim:#7fa893;--go:#3dff9a;--bad:#ff4d6a;--amber:#ffc44d}
 *{box-sizing:border-box}
@@ -138,19 +138,25 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <section id="arena" data-cat="react" hidden>
 <div class="top"><h2>Versus Arena</h2><button class="btn" id="aBack">Back</button></div>
 <div id="aSetup">
-<p>Two players on one device, or you against the bot.</p>
+<p>Play the bot, share one device, or connect with a room code.</p>
 <div class="levels" id="aFoe"></div>
 <div class="levels" id="aLevel"></div>
+<div id="room" hidden>
+<div id="roomForm"><button class="btn primary" id="roomHost">Create a room</button><div class="join"><input id="roomInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code"><button class="btn" id="roomJoin">Join</button></div></div>
+<div id="roomCode"></div><p id="roomMsg" aria-live="polite"></p><button class="btn" id="roomLeave">Leave room</button>
+</div>
 <div id="aGames"></div>
 </div>
 <div id="aPlay" hidden>
 <div id="aScore"><span id="s1"></span><span id="s2"></span></div>
 <div id="aStage" aria-live="polite"></div>
+<canvas id="aCanvas" width="300" height="400" aria-label="Game field" hidden></canvas>
 <div id="aMsg"></div>
-<div id="aPads"><button id="p1"></button><button id="p2"></button></div>
+<div id="aPads"></div>
 <button class="btn" id="aAgain" style="width:100%;margin-top:10px">Back to duel list</button>
 </div>
 </section>
+<button class="btn" id="mute" style="display:block;margin:14px auto 0"></button>
 </main>
 <style>
 :root{--bg:#05030f;--panel:#171238b8;--line:#4b3f8f;--ink:#eef0ff;--dim:#aaa6d8;--go:#3dffb0;--bad:#ff4d7d;--amber:#ffd166;--cy:#4ee6ff;--vi:#b07bff}
@@ -311,7 +317,13 @@ h2 .icon{width:38px;height:38px;padding:7px;stroke:var(--acc);box-shadow:0 0 0 1
 #aStage .rope{width:90%;height:22px;border-radius:12px;background:linear-gradient(90deg,#ff6ad5,#4ee6ff);position:relative}#aStage .rope i{position:absolute;top:-12px;width:14px;height:46px;margin-left:-7px;border-radius:7px;background:#fff;box-shadow:0 0 16px #fff;transition:left .1s}
 #aMsg{min-height:48px;text-align:center;margin:8px 0;color:var(--amber)}
 #aPads{display:grid;grid-template-columns:1fr 1fr;gap:10px;touch-action:none}#aPads button{height:130px;font:900 18px Orbitron,sans-serif;user-select:none;-webkit-user-select:none}
-#p1{border:3px solid var(--cy)}#p2{border:3px solid #ff6ad5}#aPads button:active{background:#ffffff22}
+#aPads .c0{border:3px solid var(--cy)}#aPads .c1{border:3px solid #ff6ad5}#aPads button:active{background:#ffffff22}#aPads:empty{display:none}
+#aCanvas:not([hidden]) ~ #aMsg{font-size:13px}#aCanvas:not([hidden]) ~ #aPads button{height:84px}
+#aCanvas{display:block;width:min(100%,360px,40vh);margin:0 auto;border:2px solid var(--line);border-radius:14px;touch-action:none}
+#aGames button:disabled{opacity:.4;cursor:default}
+#roomForm{display:grid;gap:8px}.join{display:flex;gap:8px}.join input{flex:1;min-width:0;font:900 22px Orbitron,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:6px;background:#05030f;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px}
+#room{text-align:center}#roomCode{font:900 44px Orbitron,sans-serif;letter-spacing:8px;color:var(--go);text-shadow:0 0 20px var(--go);user-select:all}#roomCode:empty{display:none}
+#roomForm:not([hidden]) ~ #roomLeave{display:none}
 /* result screen */
 #end{overflow:hidden;padding:30px 16px}
 #score{font-size:44px;padding:18px 0}#end.lost #score{color:var(--bad);text-shadow:0 0 24px var(--bad)}
@@ -379,7 +391,34 @@ const say=t=>{
  const last=String(t).split('|').pop();
  if(!$('game').hidden&&!String(t).includes('Get ready')&&!/get ready|tap |keys |don't|never/i.test(t)&&BAD.test(last))shake();
 };
-const shake=()=>{const g=$('game');g.classList.remove('miss');void g.offsetWidth;g.classList.add('miss')};
+let actx=null,muted=get('breach-muted')===true;
+const SOUNDS={ // [frequency, delay, length, wave, volume]
+ tap:[[520,0,.05,'triangle',.08]],
+ count:[[440,0,.09,'square',.06]],
+ beat:[[110,0,.12,'sine',.3],[110,.16,.1,'sine',.18]],
+ bad:[[160,0,.18,'sawtooth',.12],[110,.08,.2,'sawtooth',.12]],
+ point:[[660,0,.08,'square',.07],[990,.08,.12,'square',.07]],
+ win:[[523,0,.12,'triangle',.18],[659,.11,.12,'triangle',.18],[784,.22,.12,'triangle',.18],[1047,.33,.35,'triangle',.2]],
+ lose:[[330,0,.2,'sawtooth',.1],[262,.18,.2,'sawtooth',.1],[196,.36,.45,'sawtooth',.1]]
+};
+function sfx(name){
+ if(muted)return;
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  for(const [f,at,len,type,vol] of SOUNDS[name]){
+   const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+at;
+   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+   o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+len);
+  }
+ }catch(e){}
+}
+function drawMute(){$('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on';$('mute').setAttribute('aria-pressed',!muted)}
+$('mute').onclick=()=>{muted=!muted;set('breach-muted',muted);drawMute();sfx('point')};
+drawMute();
+addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#board,#aPads button,.card,.planet,.levels,.btn:not(#mute)'))sfx('tap')},true);
+addEventListener('keydown',e=>{if(!e.repeat&&e.key!=='Escape'&&!$('game').hidden)sfx('tap')},true);
+const shake=()=>{sfx('bad');const g=$('game');g.classList.remove('miss');void g.offsetWidth;g.classList.add('miss')};
 const CAT={reflex:'react',kill:'react',arrows:'react',packets:'react',dodge:'react',swat:'react',match:'react',lock:'react',sonar:'react',warden:'react',scan:'focus',memory:'focus',color:'focus',ghost:'focus',koi:'chill'};
 const CATNAME={react:'reaction',focus:'focus',puzzle:'puzzle',chill:'chill'};
 const theme=k=>{for(const x of['game','intro','end']){$(x).dataset.cat=CAT[k]||'puzzle';$(x).dataset.g=k}$('game').classList.remove('miss')};
@@ -387,7 +426,7 @@ const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#board'))return;const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),500)},true);
 const bar=f=>$('timer').firstChild.style.width=Math.max(0,f*100)+'%';
 function stop(){id++;timeouts.forEach(clearTimeout);timeouts=[];cancelAnimationFrame(raf);keys=null;keyUps=null;bar(0);document.querySelectorAll('.blackout').forEach(x=>x.remove())}
-function show(s){for(const x of['menu','intro','game','end','arena'])$(x).hidden=x!==s}
+function show(s){if(s!=='arena'){closeNet();match=null}for(const x of['menu','intro','game','end','arena'])$(x).hidden=x!==s}
 const RANKS=[[0,'Script Kiddie'],[100,'Code Runner'],[300,'Cipher Breaker'],[700,'Netrunner'],[1500,'Ghost Hacker']];
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const prof=Object.assign({xp:0,day:'',done:[],streak:0,last:''},get('breach-profile'));
@@ -484,10 +523,11 @@ function intro(k){
 const route=()=>{const k=location.hash.slice(1);if(k==='arena')return arenaHome();Object.hasOwn(GAMES,k)?intro(k):menu()};
 const go=k=>{if(location.hash.slice(1)===k)route();else location.hash=k};
 function clock(seconds){
- const run=id,end=performance.now()+seconds*1000;started=performance.now();
+ const run=id,end=performance.now()+seconds*1000;started=performance.now();let beat=6;
  (function tick(){
   if(run!==id)return;const left=Math.max(0,(end-performance.now())/1000);
   $('clock').textContent='⏱ '+left.toFixed(1)+'s';$('clock').classList.toggle('low',left<=5);bar(left/seconds);
+  if(left>0&&left<=5&&Math.ceil(left)<beat){beat=Math.ceil(left);sfx('beat')}
   if(left<=0)return finish(false,'Time ran out.');
   later(tick,100);
  })();
@@ -498,7 +538,7 @@ function start(k){
  $('clock').textContent=g.time?'⏱ '+g.time[level].toFixed(1)+'s':'';$('clock').classList.remove('low');bar(1);
  say(g.tip+' Get ready…');const run=id;
  const cd=document.createElement('div');cd.className='count';board.append(cd);
- ['3','2','1'].forEach((n,i)=>later(()=>{if(run===id)cd.innerHTML=`<b>${n}</b>`},i*660));later(()=>{if(run===id){cd.remove();g.run();if(g.time)clock(g.time[level]);if(mission&&sectorOf(k)>0)sabotage(run,sectorOf(k)>1?2:1)}},2000);
+ ['3','2','1'].forEach((n,i)=>later(()=>{if(run===id){cd.innerHTML=`<b>${n}</b>`;sfx('count')}},i*660));later(()=>{if(run===id){cd.remove();g.run();if(g.time)clock(g.time[level]);if(mission&&sectorOf(k)>0)sabotage(run,sectorOf(k)>1?2:1)}},2000);
 }
 function sabotage(run,times){
  for(let i=0;i<times;i++)later(()=>{
@@ -520,6 +560,7 @@ function finish(ok,detail,value){
  $('detail').textContent=chain?results.join(' · '):(ok?(isMs(k)?'Average reaction: ':'Your time: ')+value+' '+unit(k)+'. ':'')+detail+(record?' New best!':'')+earned;
 }
 function celebrate(won){
+ sfx(won?'win':'lose');
  $('end').classList.toggle('lost',!won);$('badge').textContent=won?'✓':'✕';
  $('end').querySelectorAll('.confetti').forEach(c=>c.remove());
  if(won)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#4ee6ff','#ff6ad5','#ffd166','#3dffb0','#b07bff'][i%5];c.style.animationDelay=Math.random()*.5+'s';$('end').append(c)}
@@ -1193,77 +1234,282 @@ addEventListener('hashchange',route);
 $('full').onclick=full;
 $('again').onclick=()=>{if(chain)full();else{results=[];start(current)}};
 const DUELS={
- draw:{name:'Quick Draw',tip:'Wait for green, then tap first. Tapping early gives your rival the point. First to 5.'},
- match:{name:'Match Duel',tip:'Tap first when the two symbols are the same. A wrong tap gives your rival the point. First to 5.'},
- tug:{name:'Data Tug',tip:'Tap fast to drag the data to your side. STOP when the screen turns red, or you get pushed back.'}
+ draw:{name:'Quick Draw',pad:'tap',to:5,tip:'Wait for green, then tap first. Tapping early gives your rival the point. First to 5.'},
+ match:{name:'Match Duel',pad:'tap',to:5,tip:'Tap first when the two symbols are the same. A wrong tap gives your rival the point. First to 5.'},
+ tug:{name:'Data Tug',pad:'tap',tip:'Tap fast to drag the data to your side. STOP when the screen turns red, or you slip back.'},
+ pong:{name:'Ping Pong',pad:'paddle',to:5,tip:'Drag on the table to move your paddle. Keys: A and D, or arrows. Two players: A D and J L. First to 5.'},
+ trail:{name:'Light Trails',pad:'turn',to:3,tip:'Turn left or right. Crash into a wall or any trail and your rival scores. Keys: A and D, or arrows. Two players: A D and J L. First to 3.'}
 };
-let vsBot=true,botLevel=1,p1Press=null,p2Press=null;
+const TW=24,TH=32,DIR=[[0,-1],[1,0],[0,1],[-1,0]];
+let foe='bot',botLevel=1,match=null,net=null;
+const online=()=>foe==='net';
+const meIndex=()=>net&&!net.host?1:0;
+const sendNet=m=>{if(net&&net.conn&&net.conn.open)net.conn.send(m)};
+function closeNet(){const n=net;net=null;if(n){try{n.peer.destroy()}catch(e){}}}
+// ---------- room codes ----------
+function loadPeer(){
+ return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+}
+const roomMsg=t=>$('roomMsg').textContent=t;
+const NO_ROOM="Couldn't reach the room server. Room codes don't work inside the Claude preview: open your GitHub Pages site instead.";
+function openRoom(code){ // no code = host a new room
+ closeNet();const host=!code;
+ if(host){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=Array.from({length:5},()=>A[rand(A.length)]).join('')}
+ else{code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return roomMsg('A room code has 5 characters.')}
+ roomMsg('Connecting…');
+ loadPeer().then(()=>{
+  if($('arena').hidden||!online())return;
+  const peer=host?new Peer('breach-arena-'+code,window.PEER_OPTS):new Peer(window.PEER_OPTS);
+  const mine=net={peer,host,code,conn:null,ready:false};
+  const fail=t=>{if(net!==mine)return;closeNet();stop();match=null;arenaHome();roomMsg(t)};
+  const timer=setTimeout(()=>{if(net===mine&&!mine.ready&&!(host&&peer.open))fail(NO_ROOM)},12000);
+  const wire=c=>{
+   mine.conn=c;
+   c.on('open',()=>{if(net!==mine)return;mine.ready=true;clearTimeout(timer);sfx('point');arenaHome()});
+   c.on('data',d=>{if(net===mine&&d&&typeof d==='object')receive(d)});
+   c.on('close',()=>fail('Your friend left the room.'));
+  };
+  peer.on('open',()=>{if(net!==mine)return;if(host)arenaHome();else wire(peer.connect('breach-arena-'+code,{reliable:true,serialization:'json'}))});
+  peer.on('connection',c=>{if(net!==mine||!host||mine.conn)return c.close();wire(c)});
+  peer.on('error',e=>fail(e.type==='peer-unavailable'?'No room with that code. Check it with your friend.':e.type==='unavailable-id'?'That code is taken. Create a room again.':NO_ROOM));
+ }).catch(()=>roomMsg(NO_ROOM));
+}
+function receive(d){
+ if(net.host){ // the guest may only send inputs
+  if(d.t==='in'&&match&&typeof d.a==='string')match.input(1,d.a,Number(d.v),Number(d.tok));
+  return;
+ }
+ if(d.t==='start'&&Object.hasOwn(DUELS,d.k))startGuest(d.k);
+ else if(d.t==='view'&&match&&d.V){match.V=d.V}
+ else if(d.t==='lobby'){stop();match=null;arenaHome()}
+}
+// ---------- lobby ----------
 function arenaHome(){
- stop();p1Press=p2Press=null;show('arena');$('aSetup').hidden=false;$('aPlay').hidden=true;
- const choice=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=()=>{fn();arenaHome()};return b};
- $('aFoe').replaceChildren(choice('🤖 Play the bot',vsBot,()=>vsBot=true),choice('👥 Two players',!vsBot,()=>vsBot=false));
- $('aLevel').hidden=!vsBot;$('aLevel').replaceChildren(...LEVELS.map((n,i)=>choice(n+' bot',i===botLevel,()=>botLevel=i)));
- $('aGames').replaceChildren(...Object.entries(DUELS).map(([k,d])=>{const b=document.createElement('button');b.innerHTML=`<b>${d.name}</b><span>${d.tip}</span>`;b.onclick=()=>duel(k);return b}));
+ stop();match=null;show('arena');$('aSetup').hidden=false;$('aPlay').hidden=true;
+ const choice=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
+ const pickFoe=f=>()=>{if(f!=='net')closeNet();foe=f;arenaHome()};
+ $('aFoe').replaceChildren(choice('🤖 Bot',foe==='bot',pickFoe('bot')),choice('👥 Same device',foe==='local',pickFoe('local')),choice('🌐 Room code',foe==='net',pickFoe('net')));
+ $('aLevel').hidden=foe!=='bot';$('aLevel').replaceChildren(...LEVELS.map((n,i)=>choice(n+' bot',i===botLevel,()=>{botLevel=i;arenaHome()})));
+ const ready=online()&&net&&net.ready;
+ $('room').hidden=!online();$('roomForm').hidden=!!net;roomMsg('');
+ $('roomCode').textContent=net&&net.host?net.code:'';
+ if(net)roomMsg(!ready?(net.host?'Send this code to your friend and wait here.':'Connecting…'):net.host?'Friend connected! Pick a duel.':'Connected! Waiting for your friend to pick a duel.');
+ const can=!online()||(ready&&net.host);
+ $('aGames').replaceChildren(...Object.entries(DUELS).map(([k,d])=>{const b=document.createElement('button');b.disabled=!can;b.innerHTML=`<b>${d.name}</b><span>${d.tip}</span>`;b.onclick=()=>startHost(k);return b}));
 }
-function duel(kind){
- stop();const run=id,score=[0,0],names=vsBot?['YOU','BOT']:['PLAYER 1','PLAYER 2'],stage=$('aStage');
- let over=false,live=false,go_=false,pos=50,red=false,round=0;
- $('aSetup').hidden=true;$('aPlay').hidden=false;stage.className='';stage.textContent='Ready';
- $('p1').textContent=names[0]+(vsBot?'':' (A)');$('p2').textContent=names[1]+(vsBot?'':' (L)');$('p2').disabled=vsBot;
- const msg=t=>$('aMsg').textContent=t,draw=()=>{$('s1').textContent=`${names[0]} ${score[0]}`;$('s2').textContent=`${score[1]} ${names[1]}`};
- function win(w){over=true;live=false;stage.className='';stage.textContent=vsBot?(w===0?'🏆 YOU WIN':'BOT WINS'):`🏆 P${w+1} WINS`;msg('Tap below for another duel.')}
- function point(w,why){
-  live=false;go_=false;stage.className='';score[w]++;draw();msg(`${names[w]} scores. ${why}`);
-  if(score[w]===5)return win(w);later(next,1400);
+// ---------- drawing, shared by both sides ----------
+function setup(kind){
+ stop();show('arena');$('aSetup').hidden=true;$('aPlay').hidden=false;
+ const me=meIndex(),d=DUELS[kind],stage=$('aStage'),pads=$('aPads'),cv=$('aCanvas');
+ const names=[0,1].map(i=>foe==='local'?'PLAYER '+(i+1):i===me?'YOU':foe==='bot'?'BOT':'FRIEND');
+ const arcade=d.pad!=='tap';stage.hidden=arcade;cv.hidden=!arcade;stage.className='';stage.textContent='Ready';
+ const m=match={kind,me,names,V:null,seen:'0,0',won:-1,tok:0,at:0,own:150,held:new Set(),input(){},tick(){}};
+ m.press=(who,a,v)=>{ // a button or key on this device
+  if(match!==m)return;
+  const tok=m.V?m.V.tok:0,rt=performance.now()-m.at;
+  if(net&&!net.host)sendNet({t:'in',a,v:a==='tap'?rt:v,tok});else m.input(who,a,a==='tap'?rt:v,tok);
+ };
+ const pad=(label,cls,fn)=>{const b=button(label,fn);b.className=cls;return b};
+ const who=foe==='local'?[0,1]:[me];
+ pads.replaceChildren();pads.style.gridTemplateColumns='1fr 1fr';
+ if(d.pad==='tap'){
+  [0,1].forEach(i=>{const mine=who.includes(i),b=pad(names[i]+(foe==='local'?(i?' (L)':' (A)'):''),'c'+i,()=>{if(mine)m.press(i,'tap')});b.disabled=!mine;pads.append(b)});
+ }else if(d.pad==='turn'){
+  if(who.length===2)pads.style.gridTemplateColumns='repeat(4,1fr)';
+  who.forEach(i=>['L','R'].forEach(a=>{const b=pad(a==='L'?'◀':'▶','c'+i,()=>m.press(i,a));b.setAttribute('aria-label',names[i]+(a==='L'?' turn left':' turn right'));pads.append(b)}));
  }
- const botTime=()=>[560,420,310][botLevel]+rand([220,160,110][botLevel]);
- function next(){
-  if(run!==id||over)return;const mine=++round;live=true;go_=false;stage.className='';
-  if(kind==='draw'){
-   stage.textContent='WAIT';later(()=>{if(mine!==round||!live)return;go_=true;stage.className='green';stage.textContent='NOW!';
-    if(vsBot)later(()=>{if(mine===round&&live)point(1,'The bot was faster.')},botTime()-100)},1500+rand(2800));
-  }else{
-   const syms=['▲','■','●','◆','★'];let n=0;
-   (function flip(){
-    if(mine!==round||!live||run!==id)return;
-    go_=++n>=5||Math.random()<.3;if(go_)n=0;const i=rand(5);
-    stage.textContent=syms[i]+'  '+syms[go_?i:(i+1+rand(4))%5];
-    const shown=n+':'+performance.now();stage.dataset.shown=shown;
-    if(vsBot&&go_)later(()=>{if(mine===round&&live&&stage.dataset.shown===shown)point(1,'The bot struck first.')},botTime()+80);
-    later(flip,1100);
-   })();
-  }
- }
- function press(w){
-  if(run!==id||over)return;
-  if(kind==='tug'){
-   if(!live)return;
-   pos+=(w===0?-1:1)*(red?-7:3);pos=Math.max(0,Math.min(100,pos));knob();
-   if(red)msg(`${names[w]} tapped on red and slipped back!`);
-   if(pos<=0||pos>=100)win(pos<=0?0:1);
-   return;
-  }
-  if(!live)return;
-  if(go_)point(w,kind==='draw'?'Fastest finger.':'Perfect match.');
-  else point(1-w,kind==='draw'?`${names[w]} tapped too early.`:`${names[w]} struck a mismatch.`);
- }
- const knob=()=>{const k=stage.querySelector('.rope i');if(k)k.style.left=pos+'%'};
- p1Press=()=>press(0);p2Press=vsBot?null:()=>press(1);
- draw();msg(DUELS[kind].tip);
- if(kind==='tug'){
-  $('s1').textContent=`◀ ${names[0]}`;$('s2').textContent=`${names[1]} ▶`;
-  later(()=>{
-   stage.innerHTML='<div class="rope"><i></i></div>';knob();live=true;msg('TAP!');
-   (function lights(){if(run!==id||over)return;later(()=>{if(over)return;red=true;stage.className='red';msg('STOP!');later(()=>{if(over)return;red=false;stage.className='';msg('TAP!');lights()},900+rand(600))},2000+rand(2500))})();
-   if(vsBot)(function bot(){if(run!==id||over)return;later(()=>{if(!over&&(!red||Math.random()<[.3,.12,.04][botLevel]))press(1);bot()},[240,180,135][botLevel]+rand(50))})();
-  },2500);
- }else later(next,2500);
+ $('aMsg').textContent=d.tip;
+ $('aPlay').scrollIntoView({block:'start'});
 }
-[['p1',()=>p1Press],['p2',()=>p2Press]].forEach(([el,get_])=>{
- $(el).onpointerdown=e=>{e.preventDefault();const f=get_();if(f)f()};$(el).onclick=e=>{const f=get_();if(e.detail===0&&f)f()};
-});
-addEventListener('keydown',e=>{if($('arena').hidden||e.repeat)return;const k=e.key.toLowerCase(),f=k==='a'?p1Press:k==='l'?p2Press:null;if(f){e.preventDefault();f()}});
-$('toArena').onclick=()=>go('arena');$('aBack').onclick=()=>go('');$('aAgain').onclick=arenaHome;
+function render(){
+ const m=match,V=m.V;if(!V)return;
+ const d=DUELS[m.kind],n=m.names,num=x=>Number(x)||0,score=[num(V.score[0]),num(V.score[1])];
+ if(V.tok!==m.tok){m.tok=V.tok;m.at=performance.now()}
+ $('s1').textContent=m.kind==='tug'?'◀ '+n[0]:`${n[0]} ${score[0]}`;$('s2').textContent=m.kind==='tug'?n[1]+' ▶':`${score[1]} ${n[1]}`;
+ $('aMsg').textContent=String(V.msg||d.tip).replace(/\{(\d)\}/g,(x,i)=>n[i]||'');
+ const won=V.win===0||V.win===1?V.win:-1;
+ if(score.join()!==m.seen){m.seen=score.join();if(won<0)sfx('point')}
+ if(won>=0&&m.won<0)sfx(foe!=='local'&&won!==m.me?'lose':'win');
+ m.won=won;
+ const banner=won<0?'':foe==='local'?`🏆 P${won+1} WINS`:won===m.me?'🏆 YOU WIN':n[won]+' WINS';
+ if(d.pad==='tap'){
+  const stage=$('aStage');stage.className=V.cls==='green'||V.cls==='red'?V.cls:'';
+  if(m.kind==='tug'&&won<0){
+   if(!stage.querySelector('.rope'))stage.innerHTML='<div class="rope"><i></i></div>';
+   stage.querySelector('i').style.left=num(V.pos)+'%';
+  }else{const t=banner||String(V.big);if(stage.textContent!==t)stage.textContent=t}
+  return;
+ }
+ const c=$('aCanvas').getContext('2d'),flip=online()&&m.me===1,col=['#4ee6ff','#ff6ad5'];
+ c.fillStyle='#05030f';c.fillRect(0,0,300,400);
+ c.save();if(flip){c.translate(300,400);c.rotate(Math.PI)}
+ if(m.kind==='pong'){
+  c.strokeStyle='#ffffff33';c.setLineDash([10,10]);c.beginPath();c.moveTo(0,200);c.lineTo(300,200);c.stroke();c.setLineDash([]);
+  [0,1].forEach(i=>{let x=num(V.p[i]);if(net&&!net.host&&i===m.me)x=300-m.own;c.fillStyle=col[i];c.shadowColor=col[i];c.shadowBlur=14;c.fillRect(x-32,i?14:378,64,9)});
+  c.fillStyle='#fff';c.shadowColor='#fff';c.beginPath();c.arc(num(V.ball[0]),num(V.ball[1]),7,0,7);c.fill();
+ }else{
+  [0,1].forEach(i=>{const t=V.trail[i]||[];c.fillStyle=col[i];c.shadowColor=col[i];c.shadowBlur=8;
+   t.forEach((q,k)=>{const x=q%TW,y=Math.floor(q/TW);c.fillStyle=k===t.length-1?'#fff':col[i];c.fillRect(x*12.5+1,y*12.5+1,10.5,10.5)})});
+ }
+ c.restore();c.shadowBlur=0;
+ if(banner){c.fillStyle='#000b';c.fillRect(0,160,300,80);c.fillStyle='#fff';c.font='900 30px Orbitron,sans-serif';c.textAlign='center';c.fillText(banner,150,212)}
+}
+function loop(run,m){
+ let last=performance.now(),sent=0;
+ (function frame(t){
+  if(run!==id||match!==m)return;
+  const dt=Math.min(Math.max(t-last,0),40)/1000;last=Math.max(t,last);
+  m.tick(dt,t);render();
+  if(net&&net.host&&t-sent>33){sent=t;sendNet({t:'view',V:m.V})}
+  raf=requestAnimationFrame(frame);
+ })(last);
+}
+// ---------- the side that runs the rules ----------
+function startHost(kind){
+ if(online())sendNet({t:'start',k:kind});
+ setup(kind);
+ const m=match,run=id,d=DUELS[kind];
+ const V=m.V={tok:0,score:[0,0],msg:'',big:'Ready',cls:'',pos:50,win:-1,p:[150,150],ball:[150,200],trail:[[],[]]};
+ const bot=foe==='bot';
+ function win(w){V.win=w;V.cls='';V.msg='Tap below for another duel.'}
+ function award(w,why){V.score[w]++;V.msg=`{${w}} scores. ${why}`;if(V.score[w]>=d.to){win(w);return true}return false}
+ if(d.pad==='tap'){
+  let live=false,red=false,round=0,pend=null;const tokens={};
+  const token=go=>{tokens[++V.tok]={round,go};m.at=performance.now()};
+  const botTime=()=>[560,420,310][botLevel]+rand([220,160,110][botLevel]);
+  const point=(w,why)=>{live=false;pend=null;V.cls='';V.big='✓';if(!award(w,why))later(next,1500)};
+  function next(){
+   if(run!==id||V.win>=0)return;const mine=++round;live=true;pend=null;V.cls='';V.msg='';
+   if(kind==='draw'){
+    V.big='WAIT';token(false);
+    later(()=>{if(mine!==round||!live)return;V.big='NOW!';V.cls='green';token(true);
+     if(bot)later(()=>{if(mine===round&&live)point(1,'The bot was faster.')},botTime()-100)},1500+rand(2800));
+   }else{
+    const syms=['▲','■','●','◆','★'];let n=0;
+    (function flip(){
+     if(mine!==round||!live||run!==id)return;
+     const go=++n>=5||Math.random()<.3;if(go)n=0;const i=rand(5);
+     V.big=syms[i]+'  '+syms[go?i:(i+1+rand(4))%5];token(go);const shown=V.tok;
+     if(bot&&go)later(()=>{if(mine===round&&live&&V.tok===shown)point(1,'The bot struck first.')},botTime()+80);
+     later(flip,1100);
+    })();
+   }
+  }
+  const knock=()=>{if(V.pos<=0||V.pos>=100){live=false;win(V.pos<=0?0:1)}};
+  m.input=(w,a,rt,tok)=>{
+   if(run!==id||a!=='tap'||V.win>=0||!live)return;
+   if(kind==='tug'){
+    V.pos=Math.max(0,Math.min(100,V.pos+(w===0?-1:1)*(red?-7:3)));if(red)V.msg=`{${w}} tapped on red and slipped back!`;return knock();
+   }
+   const info=tokens[tok];if(!info||info.round!==round)return;
+   if(!info.go){if(!pend)point(1-w,kind==='draw'?`{${w}} tapped too early.`:`{${w}} struck a mismatch.`);return}
+   const why=kind==='draw'?'Fastest finger.':'Perfect match.';
+   if(!online())return point(w,why);
+   // online: compare reaction times so the slower connection isn't punished
+   const time=Number.isFinite(rt)&&rt>60?rt:9999,first=!pend;pend=pend||[1e9,1e9];pend[w]=Math.min(pend[w],time);
+   if(first){const mine=round;later(()=>{if(mine===round&&live&&pend)point(pend[0]<=pend[1]?0:1,why)},600)}
+  };
+  if(kind==='tug')later(()=>{
+   live=true;V.msg='TAP!';
+   (function lights(){later(()=>{if(run!==id||V.win>=0)return;red=true;V.cls='red';V.msg='STOP!';later(()=>{if(V.win>=0)return;red=false;V.cls='';V.msg='TAP!';lights()},900+rand(600))},2000+rand(2500))})();
+   if(bot)(function tap(){later(()=>{if(run!==id||V.win>=0)return;if(!red||Math.random()<[.3,.12,.04][botLevel])m.input(1,'tap');tap()},[240,180,135][botLevel]+rand(50))})();
+  },2500);else later(next,2500);
+ }else if(kind==='pong'){
+  let vx=0,vy=0,wait=1.6,toward=1,aim=0;
+  const serve=()=>{V.ball=[150,200];const a=(Math.random()-.5)*.9;vx=210*Math.sin(a);vy=210*Math.cos(a)*(toward?-1:1);aim=(Math.random()-.5)*60};
+  const clamp=x=>Math.max(32,Math.min(268,x));
+  serve();
+  m.input=(w,a,v)=>{if(a==='x'&&Number.isFinite(v))V.p[w]=clamp(v)};
+  m.tick=dt=>{
+   if(V.win>=0)return;
+   for(const [w,dir] of m.held){V.p[w]=clamp(V.p[w]+dir*320*dt)}
+   if(bot){const want=vy<0?V.ball[0]+aim:150,sp=[130,195,285][botLevel]*dt;V.p[1]=clamp(V.p[1]+Math.max(-sp,Math.min(sp,want-V.p[1])))}
+   if(wait>0){wait-=dt;return}
+   let [x,y]=V.ball;x+=vx*dt;y+=vy*dt;
+   if(x<7){x=7;vx=Math.abs(vx)}if(x>293){x=293;vx=-Math.abs(vx)}
+   for(const w of [0,1]){const line=w?30:371;
+    if((w?vy<0&&y<=line&&y>line-16:vy>0&&y>=line&&y<line+16)&&Math.abs(x-V.p[w])<40){
+     const sp=Math.min(Math.hypot(vx,vy)*1.07,520),a=(x-V.p[w])/40*1.05;vx=sp*Math.sin(a);vy=sp*Math.cos(a)*(w?1:-1);y=line;aim=(Math.random()-.5)*[96,84,70][botLevel];sfx('tap')}}
+   V.ball=[x,y];
+   if(y<-10||y>410){const w=y<0?0:1;toward=1-w;wait=1.2;if(!award(w,'Ball missed.'))serve()}
+  };
+ }else{
+  const gap=bot?[.16,.13,.105][botLevel]:.13;let heading,turn,acc=0,wait=2;
+  const reset=()=>{V.trail=[[29*TW+8],[2*TW+15]];heading=[0,2];turn=[0,0];acc=0};
+  const next_=(q,h)=>{const x=q%TW+DIR[h][0],y=Math.floor(q/TW)+DIR[h][1];return x<0||y<0||x>=TW||y>=TH?-1:y*TW+x};
+  const room=(start,used)=>{if(start<0||used.has(start))return 0;const seen=new Set([start]),q=[start];while(q.length&&seen.size<400){const c=q.pop();for(let h=0;h<4;h++){const n=next_(c,h);if(n>=0&&!used.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}}}return seen.size};
+  function think(){
+   const used=new Set([...V.trail[0],...V.trail[1]]),head=V.trail[1].at(-1);
+   const opts=[0,3,1].map(t=>({t,n:room(next_(head,(heading[1]+t)%4),used)})),best=Math.max(...opts.map(o=>o.n));
+   const good=opts.filter(o=>o.n>=best*.9&&o.n>0);
+   let c=good.find(o=>o.t===0)||good[0]||opts[0];
+   if(Math.random()<.06&&good.length)c=pick(good);
+   if(Math.random()<[.06,.02,0][botLevel])c=pick(opts);
+   turn[1]=c.t;
+  }
+  reset();
+  m.input=(w,a)=>{if(a==='L')turn[w]=3;else if(a==='R')turn[w]=1};
+  m.tick=dt=>{
+   if(V.win>=0)return;
+   if(wait>0){wait-=dt;return}
+   acc+=dt;if(acc<gap)return;acc-=gap;
+   if(bot)think();
+   const used=new Set([...V.trail[0],...V.trail[1]]);
+   const to=[0,1].map(w=>{heading[w]=(heading[w]+turn[w])%4;turn[w]=0;return next_(V.trail[w].at(-1),heading[w])});
+   const dead=to.map((q,w)=>q<0||used.has(q)||q===to[1-w]);
+   if(!dead[0]&&!dead[1]){to.forEach((q,w)=>V.trail[w].push(q));return}
+   sfx('bad');wait=1.5;
+   if(dead[0]&&dead[1]){V.msg='Both crashed. No point.';reset()}
+   else{const w=dead[0]?1:0;if(!award(w,`{${1-w}} crashed.`))reset()}
+  };
+ }
+ loop(run,m);
+}
+function startGuest(kind){
+ setup(kind);const m=match,run=id;
+ if(kind==='pong'){
+  let sent=0;
+  m.tick=(dt,t)=>{
+   for(const [,dir] of m.held)m.own=Math.max(32,Math.min(268,m.own+dir*320*dt));
+   if(t-sent>30){sent=t;sendNet({t:'in',a:'x',v:300-m.own})} // the guest sees the table turned round
+  };
+ }
+ loop(run,m);
+}
+// ---------- controls ----------
+(function(){
+ const cv=$('aCanvas'),touches=new Map();
+ const drag=e=>{
+  const m=match;if(!m||m.kind!=='pong'||!touches.has(e.pointerId))return;
+  const r=cv.getBoundingClientRect(),x=Math.max(32,Math.min(268,(e.clientX-r.left)/r.width*300)),w=touches.get(e.pointerId);
+  if(net&&!net.host)m.own=x;else m.input(w,'x',x);
+ };
+ cv.onpointerdown=e=>{e.preventDefault();const m=match;if(!m)return;const r=cv.getBoundingClientRect();
+  touches.set(e.pointerId,foe==='local'?(e.clientY-r.top<r.height/2?1:0):m.me);try{cv.setPointerCapture(e.pointerId)}catch(x){}drag(e)};
+ cv.onpointermove=drag;cv.onpointerup=cv.onpointercancel=e=>touches.delete(e.pointerId);
+ const KEYS={a:[0,-1],d:[0,1],arrowleft:[0,-1],arrowright:[0,1],j:[1,-1],l:[1,1]};
+ const held=new Map();
+ addEventListener('keydown',e=>{
+  const m=match;if($('arena').hidden||!m||e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase(),pad=DUELS[m.kind].pad;
+  if(pad==='tap'){
+   const w=k==='a'?0:k==='l'?1:-1;if(w<0||e.repeat)return;e.preventDefault();
+   if(foe==='local')m.press(w,'tap');else if(w===0||k==='l')m.press(m.me,'tap');return;
+  }
+  const hit=KEYS[k];if(!hit)return;e.preventDefault();
+  if(foe!=='local'&&(k==='j'||k==='l'))return;
+  const w=foe==='local'?hit[0]:m.me;
+  if(pad==='turn'){if(!e.repeat)m.press(w,hit[1]<0?'L':'R')}
+  else{const entry=[w,hit[1]];held.set(k,entry);m.held.add(entry)}
+ });
+ addEventListener('keyup',e=>{const k=e.key.toLowerCase(),entry=held.get(k);if(entry){held.delete(k);if(match)match.held.delete(entry)}});
+ addEventListener('blur',()=>{held.clear();if(match)match.held.clear()});
+})();
+$('roomHost').onclick=()=>openRoom();$('roomJoin').onclick=()=>openRoom($('roomInput').value||' ');
+$('roomInput').onkeydown=e=>{if(e.key==='Enter')openRoom($('roomInput').value||' ')};
+$('roomLeave').onclick=()=>{closeNet();arenaHome()};
+$('toArena').onclick=()=>go('arena');$('aBack').onclick=()=>go('');
+$('aAgain').onclick=()=>{if(net&&net.ready&&!net.host){closeNet();arenaHome()}else{if(online())sendNet({t:'lobby'});arenaHome()}};
 const boot=d=>{level=d.level??1;route()};
 window.claude?.hot?.snapshot(()=>({level}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
