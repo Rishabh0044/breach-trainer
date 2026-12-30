@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Breach Trainer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Chakra+Petch:wght@400;600;700&display=swap">
-<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, explore a galaxy map and fight the WARDEN boss, duel a bot, or a friend on the same device or by room code, in reaction duels, ping pong and light trails, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
+<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, explore a galaxy map and fight the WARDEN boss, duel a bot, or a friend on the same device, by username or by room code, in reaction duels, ping pong and light trails, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
 <style>
 :root{--bg:#07100d;--panel:#0d1a15;--line:#1f3b30;--ink:#d7ffe9;--dim:#7fa893;--go:#3dff9a;--bad:#ff4d6a;--amber:#ffc44d}
 *{box-sizing:border-box}
@@ -142,8 +142,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="levels" id="aFoe"></div>
 <div class="levels" id="aLevel"></div>
 <div id="room" hidden>
-<div id="roomForm"><button class="btn primary" id="roomHost">Create a room</button><div class="join"><input id="roomInput" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code"><button class="btn" id="roomJoin">Join</button></div></div>
-<div id="roomCode"></div><p id="roomMsg" aria-live="polite"></p><button class="btn" id="roomLeave">Leave room</button>
+<div id="roomForm"><input id="userName" class="name" maxlength="16" placeholder="Your username" autocomplete="off" aria-label="Your username"><button class="btn primary" id="roomHost">Create a room</button><div class="join"><input id="roomInput" maxlength="16" placeholder="Code or name" autocomplete="off" aria-label="Room code or friend's username"><button class="btn" id="roomJoin">Join</button></div></div>
+<div id="roomCode"></div><button class="btn" id="invite" hidden>Copy invite link</button><p id="inviteLink"></p><p id="roomMsg" aria-live="polite"></p><button class="btn" id="roomLeave">Leave room</button>
 </div>
 <div id="aGames"></div>
 </div>
@@ -153,6 +153,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <canvas id="aCanvas" width="300" height="400" aria-label="Game field" hidden></canvas>
 <div id="aMsg"></div>
 <div id="aPads"></div>
+<div id="aSeries"></div>
+<div id="aEmo" hidden></div>
+<button class="btn primary" id="aRematch" hidden style="width:100%;margin-top:10px">⚔ Rematch</button>
 <button class="btn" id="aAgain" style="width:100%;margin-top:10px">Back to duel list</button>
 </div>
 </section>
@@ -321,9 +324,13 @@ h2 .icon{width:38px;height:38px;padding:7px;stroke:var(--acc);box-shadow:0 0 0 1
 #aCanvas:not([hidden]) ~ #aMsg{font-size:13px}#aCanvas:not([hidden]) ~ #aPads button{height:84px}
 #aCanvas{display:block;width:min(100%,360px,40vh);margin:0 auto;border:2px solid var(--line);border-radius:14px;touch-action:none}
 #aGames button:disabled{opacity:.4;cursor:default}
-#roomForm{display:grid;gap:8px}.join{display:flex;gap:8px}.join input{flex:1;min-width:0;font:900 22px Orbitron,sans-serif;text-align:center;text-transform:uppercase;letter-spacing:6px;background:#05030f;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px}
-#room{text-align:center}#roomCode{font:900 44px Orbitron,sans-serif;letter-spacing:8px;color:var(--go);text-shadow:0 0 20px var(--go);user-select:all}#roomCode:empty{display:none}
+#roomForm{display:grid;gap:8px}.join{display:flex;gap:8px}.join input{flex:1;min-width:0;font:700 18px Orbitron,sans-serif;text-align:center;background:#05030f;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px}
+#room{text-align:center}.name{font:700 18px Orbitron,sans-serif;text-align:center;background:#05030f;color:var(--ink);border:2px solid var(--cy);border-radius:12px;padding:10px}#inviteLink{font-size:12px;word-break:break-all;user-select:all}#inviteLink:empty{display:none}#roomCode{font:900 44px Orbitron,sans-serif;letter-spacing:8px;color:var(--go);text-shadow:0 0 20px var(--go);user-select:all}#roomCode:empty{display:none}
 #roomForm:not([hidden]) ~ #roomLeave{display:none}
+#aSeries{text-align:center;color:var(--amber);font-weight:700;margin-top:8px}#aSeries:empty{display:none}
+#aEmo{display:flex;gap:6px;justify-content:center;margin-top:8px}#aEmo[hidden]{display:none}#aEmo button{font-size:22px;padding:6px 10px}
+.emo{position:fixed;left:50%;top:40%;font-size:72px;z-index:30;pointer-events:none;text-align:center;translate:-50% 0;animation:float 1.6s ease-out forwards}.emo small{display:block;font-size:13px;color:var(--ink)}
+@keyframes float{from{transform:scale(.4)}30%{transform:scale(1.2)}to{transform:translateY(-140px);opacity:0}}
 /* result screen */
 #end{overflow:hidden;padding:30px 16px}
 #score{font-size:44px;padding:18px 0}#end.lost #score{color:var(--bad);text-shadow:0 0 24px var(--bad)}
@@ -1241,40 +1248,63 @@ const DUELS={
  trail:{name:'Light Trails',pad:'turn',to:3,tip:'Turn left or right. Crash into a wall or any trail and your rival scores. Keys: A and D, or arrows. Two players: A D and J L. First to 3.'}
 };
 const TW=24,TH=32,DIR=[[0,-1],[1,0],[0,1],[-1,0]];
-let foe='bot',botLevel=1,match=null,net=null;
+let foe='bot',botLevel=1,match=null,net=null,series=[0,0],emoAt=0;
+const EMOJI=['😂','🔥','😎','😱','👏'];
+function popEmoji(i,who){const d=document.createElement('div');d.className='emo';d.textContent=EMOJI[i];const n=document.createElement('small');n.textContent=who;d.append(n);document.body.append(d);setTimeout(()=>d.remove(),1700);sfx('point')}
+function react(i){const now=Date.now();if(!net||!net.ready||now-emoAt<1000)return;emoAt=now;sendNet({t:'emo',e:i});popEmoji(i,'You')}
+function rematch(){
+ const m=match;if(!m||m.won<0)return;
+ if(net&&!net.host){sendNet({t:'rematch'});$('aRematch').textContent='Starting…'}else startHost(m.kind);
+}
 const online=()=>foe==='net';
 const meIndex=()=>net&&!net.host?1:0;
 const sendNet=m=>{if(net&&net.conn&&net.conn.open)net.conn.send(m)};
-function closeNet(){const n=net;net=null;if(n){try{n.peer.destroy()}catch(e){}}}
+function closeNet(){const n=net;net=null;if(n){for(const x of[n.peer,n.alias])try{x&&x.destroy()}catch(e){}}}
 // ---------- room codes ----------
 function loadPeer(){
  return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
 }
 const roomMsg=t=>$('roomMsg').textContent=t;
 const NO_ROOM="Couldn't reach the room server. Room codes don't work inside the Claude preview: open your GitHub Pages site instead.";
+const cleanName=t=>String(t||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,16);
+const userId=n=>'breach-user-'+n.toLowerCase();
 function openRoom(code){ // no code = host a new room
- closeNet();const host=!code;
+ closeNet();const host=!code,name=cleanName($('userName').value);let targets=[];
+ if(name.length<3)return roomMsg('First pick a username: 3 to 16 letters or numbers.');
+ $('userName').value=name;set('breach-name',name);
  if(host){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';code=Array.from({length:5},()=>A[rand(A.length)]).join('')}
- else{code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return roomMsg('A room code has 5 characters.')}
+ else{
+  const typed=cleanName(code);if(typed.length<3)return roomMsg("Type a room code or your friend's username.");
+  if(typed.toLowerCase()===name.toLowerCase())return roomMsg("That is your own username. Type your friend's.");
+  if(typed.length===5)targets.push('breach-arena-'+typed.toUpperCase());targets.push(userId(typed)); // try it as a code, then as a name
+ }
  roomMsg('Connecting…');
  loadPeer().then(()=>{
   if($('arena').hidden||!online())return;
   const peer=host?new Peer('breach-arena-'+code,window.PEER_OPTS):new Peer(window.PEER_OPTS);
-  const mine=net={peer,host,code,conn:null,ready:false};
+  const mine=net={peer,host,code,name,friend:'',alias:null,note:'',conn:null,ready:false};
   const fail=t=>{if(net!==mine)return;closeNet();stop();match=null;arenaHome();roomMsg(t)};
   const timer=setTimeout(()=>{if(net===mine&&!mine.ready&&!(host&&peer.open))fail(NO_ROOM)},12000);
   const wire=c=>{
    mine.conn=c;
-   c.on('open',()=>{if(net!==mine)return;mine.ready=true;clearTimeout(timer);sfx('point');arenaHome()});
+   c.on('open',()=>{if(net!==mine)return;mine.ready=true;clearTimeout(timer);c.send({t:'hello',name});series=[0,0];sfx('point');arenaHome()});
    c.on('data',d=>{if(net===mine&&d&&typeof d==='object')receive(d)});
    c.on('close',()=>fail('Your friend left the room.'));
   };
-  peer.on('open',()=>{if(net!==mine)return;if(host)arenaHome();else wire(peer.connect('breach-arena-'+code,{reliable:true,serialization:'json'}))});
-  peer.on('connection',c=>{if(net!==mine||!host||mine.conn)return c.close();wire(c)});
-  peer.on('error',e=>fail(e.type==='peer-unavailable'?'No room with that code. Check it with your friend.':e.type==='unavailable-id'?'That code is taken. Create a room again.':NO_ROOM));
+  const dial=()=>wire(peer.connect(targets.shift(),{reliable:true,serialization:'json'}));
+  const accept=c=>{if(net!==mine||mine.conn)return c.close();wire(c)};
+  peer.on('open',()=>{if(net!==mine)return;if(!host)return dial();arenaHome();claim()});
+  // a second address under the username, so friends can join with either
+  function claim(){const a=mine.alias=new Peer(userId(name),window.PEER_OPTS);a.on('connection',accept);
+   a.on('error',e=>{if(net!==mine||mine.conn)return;if(e.type==='unavailable-id'){mine.note=' That username is in use right now, so friends need the code.';arenaHome()}})}
+  peer.on('connection',c=>{if(!host)return c.close();accept(c)});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'&&net===mine&&targets.length)return dial();fail(e.type==='peer-unavailable'?'No open room with that code or name. Ask your friend to create a room first.':e.type==='unavailable-id'?'That code is taken. Create a room again.':NO_ROOM)});
  }).catch(()=>roomMsg(NO_ROOM));
 }
 function receive(d){
+ if(d.t==='emo'){if(Number.isInteger(d.e)&&d.e>=0&&d.e<EMOJI.length)popEmoji(d.e,net.friend||'Friend');return}
+ if(net.host&&d.t==='rematch'){if(match&&match.V&&match.V.win>=0)startHost(match.kind);return}
+ if(d.t==='hello'){net.friend=cleanName(d.name);if(!match)arenaHome();return}
  if(net.host){ // the guest may only send inputs
   if(d.t==='in'&&match&&typeof d.a==='string')match.input(1,d.a,Number(d.v),Number(d.tok));
   return;
@@ -1287,13 +1317,15 @@ function receive(d){
 function arenaHome(){
  stop();match=null;show('arena');$('aSetup').hidden=false;$('aPlay').hidden=true;
  const choice=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
- const pickFoe=f=>()=>{if(f!=='net')closeNet();foe=f;arenaHome()};
+ const pickFoe=f=>()=>{if(f!=='net')closeNet();series=[0,0];foe=f;arenaHome()};
  $('aFoe').replaceChildren(choice('🤖 Bot',foe==='bot',pickFoe('bot')),choice('👥 Same device',foe==='local',pickFoe('local')),choice('🌐 Room code',foe==='net',pickFoe('net')));
- $('aLevel').hidden=foe!=='bot';$('aLevel').replaceChildren(...LEVELS.map((n,i)=>choice(n+' bot',i===botLevel,()=>{botLevel=i;arenaHome()})));
+ $('aLevel').hidden=foe!=='bot';$('aLevel').replaceChildren(...LEVELS.map((n,i)=>choice(n+' bot',i===botLevel,()=>{botLevel=i;series=[0,0];arenaHome()})));
  const ready=online()&&net&&net.ready;
  $('room').hidden=!online();$('roomForm').hidden=!!net;roomMsg('');
  $('roomCode').textContent=net&&net.host?net.code:'';
- if(net)roomMsg(!ready?(net.host?'Send this code to your friend and wait here.':'Connecting…'):net.host?'Friend connected! Pick a duel.':'Connected! Waiting for your friend to pick a duel.');
+ if(net){const who=net.friend||'Friend';roomMsg(!ready?(net.host?`Friends can join with this code or your username, ${net.name}. Wait here.${net.note}`:'Connecting…'):net.host?`${who} connected! Pick a duel.`:`Connected! Waiting for ${who} to pick a duel.`)}
+ if(!$('userName').value)$('userName').value=cleanName(get('breach-name'));
+ $('invite').hidden=!(net&&net.host&&!ready);$('invite').textContent='Copy invite link';$('inviteLink').textContent='';
  const can=!online()||(ready&&net.host);
  $('aGames').replaceChildren(...Object.entries(DUELS).map(([k,d])=>{const b=document.createElement('button');b.disabled=!can;b.innerHTML=`<b>${d.name}</b><span>${d.tip}</span>`;b.onclick=()=>startHost(k);return b}));
 }
@@ -1301,7 +1333,7 @@ function arenaHome(){
 function setup(kind){
  stop();show('arena');$('aSetup').hidden=true;$('aPlay').hidden=false;
  const me=meIndex(),d=DUELS[kind],stage=$('aStage'),pads=$('aPads'),cv=$('aCanvas');
- const names=[0,1].map(i=>foe==='local'?'PLAYER '+(i+1):i===me?'YOU':foe==='bot'?'BOT':'FRIEND');
+ const names=[0,1].map(i=>foe==='local'?'PLAYER '+(i+1):i===me?'YOU':foe==='bot'?'BOT':(net&&net.friend)||'FRIEND');
  const arcade=d.pad!=='tap';stage.hidden=arcade;cv.hidden=!arcade;stage.className='';stage.textContent='Ready';
  const m=match={kind,me,names,V:null,seen:'0,0',won:-1,tok:0,at:0,own:150,held:new Set(),input(){},tick(){}};
  m.press=(who,a,v)=>{ // a button or key on this device
@@ -1319,6 +1351,8 @@ function setup(kind){
   who.forEach(i=>['L','R'].forEach(a=>{const b=pad(a==='L'?'◀':'▶','c'+i,()=>m.press(i,a));b.setAttribute('aria-label',names[i]+(a==='L'?' turn left':' turn right'));pads.append(b)}));
  }
  $('aMsg').textContent=d.tip;
+ $('aRematch').hidden=true;$('aRematch').textContent='⚔ Rematch';$('aSeries').textContent='';
+ $('aEmo').hidden=!online();$('aEmo').replaceChildren(...EMOJI.map((e,i)=>{const b=button(e,()=>react(i));b.setAttribute('aria-label','Send '+e);return b}));
  $('aPlay').scrollIntoView({block:'start'});
 }
 function render(){
@@ -1331,6 +1365,9 @@ function render(){
  if(score.join()!==m.seen){m.seen=score.join();if(won<0)sfx('point')}
  if(won>=0&&m.won<0)sfx(foe!=='local'&&won!==m.me?'lose':'win');
  m.won=won;
+ $('aRematch').hidden=won<0;
+ const sr=Array.isArray(V.series)?V.series.map(num):[0,0];
+ $('aSeries').textContent=sr[0]+sr[1]?`Series: ${n[0]} ${sr[0]} – ${sr[1]} ${n[1]}`:'';
  const banner=won<0?'':foe==='local'?`🏆 P${won+1} WINS`:won===m.me?'🏆 YOU WIN':n[won]+' WINS';
  if(d.pad==='tap'){
   const stage=$('aStage');stage.className=V.cls==='green'||V.cls==='red'?V.cls:'';
@@ -1369,9 +1406,9 @@ function startHost(kind){
  if(online())sendNet({t:'start',k:kind});
  setup(kind);
  const m=match,run=id,d=DUELS[kind];
- const V=m.V={tok:0,score:[0,0],msg:'',big:'Ready',cls:'',pos:50,win:-1,p:[150,150],ball:[150,200],trail:[[],[]]};
+ const V=m.V={tok:0,score:[0,0],msg:'',big:'Ready',cls:'',pos:50,win:-1,series:[...series],p:[150,150],ball:[150,200],trail:[[],[]]};
  const bot=foe==='bot';
- function win(w){V.win=w;V.cls='';V.msg='Tap below for another duel.'}
+ function win(w){if(V.win>=0)return;series[w]++;V.series=[...series];V.win=w;V.cls='';V.msg='Tap Rematch to play again.'}
  function award(w,why){V.score[w]++;V.msg=`{${w}} scores. ${why}`;if(V.score[w]>=d.to){win(w);return true}return false}
  if(d.pad==='tap'){
   let live=false,red=false,round=0,pend=null;const tokens={};
@@ -1507,9 +1544,17 @@ function startGuest(kind){
 })();
 $('roomHost').onclick=()=>openRoom();$('roomJoin').onclick=()=>openRoom($('roomInput').value||' ');
 $('roomInput').onkeydown=e=>{if(e.key==='Enter')openRoom($('roomInput').value||' ')};
+$('invite').onclick=()=>{
+ if(!net)return;const link=location.href.split(/[?#]/)[0]+'?join='+net.code;$('inviteLink').textContent=link;
+ const done=()=>$('invite').textContent='Copied! Send it to your friend';
+ try{navigator.clipboard.writeText(link).then(done,()=>{})}catch(e){}
+};
 $('roomLeave').onclick=()=>{closeNet();arenaHome()};
+$('aRematch').onclick=rematch;
 $('toArena').onclick=()=>go('arena');$('aBack').onclick=()=>go('');
 $('aAgain').onclick=()=>{if(net&&net.ready&&!net.host){closeNet();arenaHome()}else{if(online())sendNet({t:'lobby'});arenaHome()}};
+const invited=cleanName(new URLSearchParams(location.search).get('join'));
+if(invited){foe='net';$('roomInput').value=invited;history.replaceState(null,'',location.pathname+'#arena')}
 const boot=d=>{level=d.level??1;route()};
 window.claude?.hot?.snapshot(()=>({level}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

@@ -16,7 +16,7 @@ Secure planets to unlock four sectors, then face the WARDEN boss.
 
 ## Versus Arena
 
-Five modes (Quick Draw, Match Duel, Data Tug, Ping Pong, Light Trails) against a bot, with a friend on the same device, or online by room code. Room codes use the free PeerJS service and connect the two devices directly, so each player's IP address is visible to the other.
+Five modes (Quick Draw, Match Duel, Data Tug, Ping Pong, Light Trails) against a bot, with a friend on the same device, or online by username, room code or invite link. Matches have rematches, a series score and emoji reactions. Room codes use the free PeerJS service and connect the two devices directly, so each player's IP address is visible to the other.
 
 ## Run it
 
