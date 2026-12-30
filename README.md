@@ -1,13 +1,15 @@
 # Breach Trainer
 
-A browser game of 17 timed, fictional "hacking" mini-games for practising reaction time, memory and puzzle solving. Each has Rookie, Hacker and Elite levels, and a Gauntlet plays all of them in a row.
+A browser game of 21 fictional "hacking" mini-games for practising reaction time, memory and puzzle solving. Each has Rookie, Hacker and Elite levels, and a Gauntlet plays all of them in a row. Wins earn XP toward five ranks, and a daily challenge of three games builds a streak.
 
-**Reaction and timing:** Firewall Reflex, Kill Switch, Arrow Override, Packet Intercept, Firewall Dodge, Virus Swat, Match Strike, Signal Lock
+**Reaction and timing:** Firewall Reflex, Kill Switch, Arrow Override, Packet Intercept, Firewall Dodge, Virus Swat, Match Strike, Signal Lock, Sonar Sweep
 
 **Focus and memory:** Code Scan, Memory Dump, Color Override, Ghost Nodes
 
-**Puzzles:** Circuit Rewire, Lockdown, Password Decrypt, Twin Mind, Crack the PIN
+**Puzzles:** Cipher Rotor, Tile Slide, Circuit Rewire, Lockdown, Password Decrypt, Twin Mind, Crack the PIN
+
+**Chill:** Koi Pond
 
 ## Run it
 
-Open `index.html` in a web browser. There is nothing to install. Best scores are saved in your browser.
+Open `index.html` in a web browser. There is nothing to install. Best scores, XP and streaks are saved in your browser.
