@@ -10,6 +10,14 @@ A browser game of 21 fictional "hacking" mini-games for practising reaction time
 
 **Chill:** Koi Pond
 
+## Galaxy map
+
+Secure planets to unlock four sectors, then face the WARDEN boss.
+
+## Versus Arena
+
+Three duels (Quick Draw, Match Duel, Data Tug) against a bot, or with a friend on the same device.
+
 ## Run it
 
 Open `index.html` in a web browser. There is nothing to install. Best scores, XP and streaks are saved in your browser.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Breach Trainer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Chakra+Petch:wght@400;600;700&display=swap">
-<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
+<meta name="claude:search" content="Breach Trainer is a browser hacking game for practising reaction time, timing, memory and visual search. Pick any of twenty-one mini-games, including a relaxed one with no timer, earn XP ranks and a daily challenge streak, explore a galaxy map and fight the WARDEN boss, duel a bot or a friend on the same device, including reaction tests, a Wordle-style PIN cracker, circuit and lights-off puzzles and a word scramble, or run them all, with three difficulty levels and saved best results, in a deep-space style with a starfield, a ringed planet and neon glass panels.">
 <style>
 :root{--bg:#07100d;--panel:#0d1a15;--line:#1f3b30;--ink:#d7ffe9;--dim:#7fa893;--go:#3dff9a;--bad:#ff4d6a;--amber:#ffc44d}
 *{box-sizing:border-box}
@@ -38,12 +38,16 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="panel"><small>YOUR RANK</small><strong id="rank"></strong><div id="xpbar"><i></i></div><span id="xptext"></span></div>
 <div class="panel"><small>DAILY CHALLENGE</small><strong id="streak"></strong><div id="daily"></div><span id="dailytext"></span></div>
 </div>
+<button class="btn primary" id="toArena" style="width:100%;margin-bottom:4px">⚔ VERSUS ARENA</button>
+<div class="levels" id="tabs"></div>
+<div id="map"></div>
 <div id="cards"></div>
 <button class="btn" id="full" style="width:100%;margin-top:18px">Gauntlet: play all 21 in a row</button>
 </section>
 
 <section id="intro" hidden>
-<div class="top"><h2 id="introName"></h2><button class="btn" id="back">All games</button></div>
+<div class="top"><h2 id="introName"></h2><button class="btn" id="back">Back</button></div>
+<p class="warden" id="introWarden"></p>
 <p id="introTip"></p>
 <div class="levels" id="levels"></div>
 <p id="introBest"></p>
@@ -127,8 +131,25 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div id="badge" aria-hidden="true"></div>
 <div id="score"></div>
 <p id="detail"></p>
+<p class="warden" id="endWarden"></p>
 <button class="btn primary" id="again">Play again (Enter)</button>
 <button class="btn" id="home">Menu</button>
+</section>
+<section id="arena" data-cat="react" hidden>
+<div class="top"><h2>Versus Arena</h2><button class="btn" id="aBack">Back</button></div>
+<div id="aSetup">
+<p>Two players on one device, or you against the bot.</p>
+<div class="levels" id="aFoe"></div>
+<div class="levels" id="aLevel"></div>
+<div id="aGames"></div>
+</div>
+<div id="aPlay" hidden>
+<div id="aScore"><span id="s1"></span><span id="s2"></span></div>
+<div id="aStage" aria-live="polite"></div>
+<div id="aMsg"></div>
+<div id="aPads"><button id="p1"></button><button id="p2"></button></div>
+<button class="btn" id="aAgain" style="width:100%;margin-top:10px">Back to duel list</button>
+</div>
 </section>
 </main>
 <style>
@@ -264,6 +285,33 @@ h2 .icon{width:38px;height:38px;padding:7px;stroke:var(--acc);box-shadow:0 0 0 1
 .panel small{display:block;color:var(--cy);letter-spacing:3px;font-size:11px}.panel strong{display:block;font:900 20px Orbitron,sans-serif;margin:4px 0 8px}.panel span{display:block;color:var(--dim);font-size:12px;margin-top:8px}
 #xpbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}#xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vi),var(--cy))}
 #daily{display:grid;gap:6px}#daily button{padding:8px;font-size:13px}#daily button.done{border-color:var(--go);color:var(--go)}
+.warden{color:var(--bad);border-left:3px solid var(--bad);background:#ff4d7d14;padding:8px 12px;border-radius:0 10px 10px 0;text-align:left}.warden:empty{display:none}.warden::before{content:'WARDEN: ';font-weight:700}
+#map{display:flex;flex-direction:column;gap:14px}
+.sector{border:1px solid var(--line);border-radius:22px;padding:14px 10px;background:radial-gradient(circle at 50% 0,#3b2a8a55,transparent 70%),#0a0722cc}
+.sector h3{margin:0;text-align:center;font:900 16px Orbitron,sans-serif;color:var(--cy)}.sector>p{text-align:center;font-size:12px;margin:2px 0 10px}
+.orbit{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.orbit .planet{grid-column:span 2}.orbit .planet:nth-child(4){grid-column:2/span 2}
+.planet{background:none;border:0;box-shadow:none;padding:4px 0;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.planet i{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 30%,hsl(var(--h) 85% 72%),hsl(var(--h) 70% 38%) 55%,hsl(var(--h) 70% 12%));box-shadow:0 0 16px hsl(var(--h) 80% 55% / .5);transition:transform .2s}
+.planet:hover i,.planet:focus-visible i{transform:scale(1.12)}
+.planet i .icon{width:34px;height:34px;padding:6px;box-shadow:none;background:#05030fb0;stroke:#fff}
+.planet.won i{box-shadow:0 0 0 3px var(--go),0 0 24px var(--go)}.planet.won{color:var(--go)}
+.planet:disabled{opacity:.4;cursor:default}.planet:disabled i{filter:grayscale(1)}
+.core{border-color:var(--bad);text-align:center}.core h3{color:var(--bad)}.core .planet{margin:0 auto}.core .planet i{width:96px;height:96px}
+.blackout{position:absolute;inset:0;z-index:8;border-radius:22px;background:#020106f7;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 44px Orbitron,sans-serif;color:var(--bad);text-shadow:0 0 30px var(--bad)}
+.code{grid-column:1/-1;text-align:center;font:900 46px Orbitron,sans-serif;min-height:100px;display:flex;align-items:center;justify-content:center;border:2px solid var(--bad);border-radius:16px;background:#000a;letter-spacing:6px}
+.shield{grid-column:1/-1;padding:18px;font:900 20px Orbitron,sans-serif}#board .shield.armed{background:var(--bad);color:#fff;box-shadow:0 0 30px var(--bad);animation:pulse .25s infinite alternate}
+[hidden]{display:none!important}
+.zero{display:inline-block;position:relative;transform:scaleX(.8)}
+.zero::after{content:'';position:absolute;left:50%;top:50%;width:.13em;height:.95em;background:currentColor;border-radius:1px;transform:translate(-50%,-50%) rotate(38deg)}
+#arena{border:1px solid var(--line);border-radius:22px;padding:16px 12px;background:linear-gradient(170deg,#171040ee,#07051aee);box-shadow:0 0 50px #ff6ad544}
+#aGames button{display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0}#aGames b{display:block;color:var(--acc)}#aGames span{font-size:13px;color:var(--dim)}
+#aScore{display:flex;justify-content:space-between;font:900 18px Orbitron,sans-serif;margin:12px 0}#s1{color:var(--cy)}#s2{color:#ff6ad5}
+#aStage{height:190px;border-radius:18px;border:2px solid var(--line);background:#000a;display:flex;align-items:center;justify-content:center;gap:24px;font:900 56px Orbitron,sans-serif;text-align:center}
+#aStage.green{background:var(--go);color:#032012;box-shadow:0 0 40px var(--go)}#aStage.red{background:#7a0f2e;color:#fff;box-shadow:0 0 40px var(--bad)}
+#aStage .rope{width:90%;height:22px;border-radius:12px;background:linear-gradient(90deg,#ff6ad5,#4ee6ff);position:relative}#aStage .rope i{position:absolute;top:-12px;width:14px;height:46px;margin-left:-7px;border-radius:7px;background:#fff;box-shadow:0 0 16px #fff;transition:left .1s}
+#aMsg{min-height:48px;text-align:center;margin:8px 0;color:var(--amber)}
+#aPads{display:grid;grid-template-columns:1fr 1fr;gap:10px;touch-action:none}#aPads button{height:130px;font:900 18px Orbitron,sans-serif;user-select:none;-webkit-user-select:none}
+#p1{border:3px solid var(--cy)}#p2{border:3px solid #ff6ad5}#aPads button:active{background:#ffffff22}
 /* result screen */
 #end{overflow:hidden;padding:30px 16px}
 #score{font-size:44px;padding:18px 0}#end.lost #score{color:var(--bad);text-shadow:0 0 24px var(--bad)}
@@ -308,6 +356,7 @@ twin:'M12 3v18M4 8a3 3 0 1 0 0 .010M20 16a3 3 0 1 0 0 .010M4 13l3 3-3 3M20 5l-3 
 dodge:'M12 4l6 14-6-3-6 3zM3 4h4M17 4h4',swat:'M12 7a5 6 0 1 0 0 12 5 6 0 0 0 0-12zM12 7V3M3 9l4 3M21 9l-4 3M3 19l4-3M21 19l-4-3',match:'M3 8h7v8H3zM14 8h7v8h-7z',
 rotor:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8v8',sonar:'M12 12l8-8M12 3a9 9 0 0 1 9 9M3 12a9 9 0 0 0 9 9',slide:'M4 4h16v16H4zM4 12h16M12 4v16',
 koi:'M4 12c4-6 8-6 10 0s-3 6-6 6-6-3-4-6zM14 7c1-3 3-4 5-4M16 18c2 1 3 3 2 4',
+warden:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
 pin:'M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01'};
 // starfield: flies while you browse, holds still during a hack so it never distracts
 (function(){
@@ -331,19 +380,19 @@ const say=t=>{
  if(!$('game').hidden&&!String(t).includes('Get ready')&&!/get ready|tap |keys |don't|never/i.test(t)&&BAD.test(last))shake();
 };
 const shake=()=>{const g=$('game');g.classList.remove('miss');void g.offsetWidth;g.classList.add('miss')};
-const CAT={reflex:'react',kill:'react',arrows:'react',packets:'react',dodge:'react',swat:'react',match:'react',lock:'react',sonar:'react',scan:'focus',memory:'focus',color:'focus',ghost:'focus',koi:'chill'};
+const CAT={reflex:'react',kill:'react',arrows:'react',packets:'react',dodge:'react',swat:'react',match:'react',lock:'react',sonar:'react',warden:'react',scan:'focus',memory:'focus',color:'focus',ghost:'focus',koi:'chill'};
 const CATNAME={react:'reaction',focus:'focus',puzzle:'puzzle',chill:'chill'};
 const theme=k=>{for(const x of['game','intro','end']){$(x).dataset.cat=CAT[k]||'puzzle';$(x).dataset.g=k}$('game').classList.remove('miss')};
 const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#board'))return;const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),500)},true);
 const bar=f=>$('timer').firstChild.style.width=Math.max(0,f*100)+'%';
-function stop(){id++;timeouts.forEach(clearTimeout);timeouts=[];cancelAnimationFrame(raf);keys=null;keyUps=null;bar(0)}
-function show(s){for(const x of['menu','intro','game','end'])$(x).hidden=x!==s}
+function stop(){id++;timeouts.forEach(clearTimeout);timeouts=[];cancelAnimationFrame(raf);keys=null;keyUps=null;bar(0);document.querySelectorAll('.blackout').forEach(x=>x.remove())}
+function show(s){for(const x of['menu','intro','game','end','arena'])$(x).hidden=x!==s}
 const RANKS=[[0,'Script Kiddie'],[100,'Code Runner'],[300,'Cipher Breaker'],[700,'Netrunner'],[1500,'Ghost Hacker']];
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const prof=Object.assign({xp:0,day:'',done:[],streak:0,last:''},get('breach-profile'));
 // three games picked from the date, so everyone gets the same set on the same day
-const dailyGames=()=>{let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const pool=Object.keys(GAMES),out=[];
+const dailyGames=()=>{let h=0;for(const c of dayKey())h=(h*31+c.charCodeAt(0))>>>0;const pool=LIST(),out=[];
  while(out.length<3){h=(Math.imul(h,1664525)+1013904223)>>>0;out.push(pool.splice((h>>>16)%pool.length,1)[0])}return out};
 const rankOf=xp=>RANKS.filter(r=>xp>=r[0]).length-1;
 function reward(k){
@@ -366,26 +415,73 @@ function drawProfile(){
  $('xptext').textContent=next?`${prof.xp} XP, ${next[0]-prof.xp} more to ${next[1]}`:`${prof.xp} XP, top rank reached`;
  const done=prof.day===dayKey()?prof.done:[],streak=prof.last===dayKey()||prof.last===dayKey(1)?prof.streak:0;
  $('streak').textContent=`🔥 ${streak} day streak`;
- $('daily').replaceChildren(...dailyGames().map(k=>{const b=document.createElement('button'),ok=done.includes(k);b.className=ok?'done':'';b.textContent=(ok?'✓ ':'')+GAMES[k].name;b.onclick=()=>go(k);return b}));
+ $('daily').replaceChildren(...dailyGames().map(k=>{const b=document.createElement('button'),ok=done.includes(k);b.className=ok?'done':'';b.textContent=(ok?'✓ ':'')+GAMES[k].name;b.onclick=()=>{mission=false;go(k)};return b}));
  $('dailytext').textContent=prof.last===dayKey()?'Done for today. Come back tomorrow.':'Win all three today for +50 XP.';
 }
+const SECTORS=[
+ {name:'NEON BELT',h:320,games:['reflex','lock','scan','rotor','swat']},
+ {name:'MEMORY NEBULA',h:195,games:['arrows','memory','color','match','sonar']},
+ {name:'CIPHER RING',h:42,games:['packets','circuit','ghost','decrypt','slide']},
+ {name:'THE DARK RIM',h:265,games:['kill','dodge','lockdown','twin','pin']}
+];
+const NEED=3,LIST=()=>Object.keys(GAMES).filter(k=>k!=='warden');
+const galaxy=Object.assign({won:[]},get('breach-galaxy'));
+let mission=false,view=get('breach-view')==='list'?'list':'map';
+const sectorOf=k=>SECTORS.findIndex(x=>x.games.includes(k));
+const wins=i=>SECTORS[i].games.filter(k=>galaxy.won.includes(k)).length;
+const isOpen=i=>SECTORS.slice(0,i).every((x,j)=>wins(j)>=NEED);
+const coreOpen=()=>isOpen(SECTORS.length);
+const pick=a=>a[rand(a.length)];
+const TAUNT={
+ start:['You again? My firewalls are bored.','I have seen faster hands on a satellite.','Go on. I enjoy watching you fail.','This planet is mine. Touch nothing.'],
+ win:['Impossible. I will be checking the logs.','A lucky strike. It will not happen twice.','Fine. Keep that planet. The core is still mine.'],
+ lose:['Delicious. Do try again.','Was that your best? Truly?','My defences send their regards.']
+};
+function conquer(k){
+ if(k==='warden'){if(galaxy.won.includes(k))return '';galaxy.won.push(k);set('breach-galaxy',galaxy);return ' The galaxy is free!'}
+ const i=sectorOf(k);
+ if(i<0||!isOpen(i)||galaxy.won.includes(k))return '';
+ galaxy.won.push(k);set('breach-galaxy',galaxy);
+ if(wins(i)===NEED)return i<SECTORS.length-1?` Sector unlocked: ${SECTORS[i+1].name}!`:' The WARDEN core is open!';
+ return ' Planet secured.';
+}
+function planet(k,hue,locked){
+ const b=document.createElement('button'),won=galaxy.won.includes(k);b.className='planet'+(won?' won':'');b.style.setProperty('--h',hue);b.disabled=locked;
+ b.innerHTML=`<i>${icon(k)}</i><span>${won?'✓ ':locked?'🔒 ':''}${GAMES[k].name}</span>`;b.onclick=()=>{mission=k!=='koi';go(k)};return b;
+}
+function drawMap(){
+ const panel=(cls,title,note,nodes)=>{const d=document.createElement('div');d.className='sector '+cls;d.innerHTML=`<h3>${title}</h3><p>${note}</p>`;const o=document.createElement('div');o.className=cls==='core'?'':'orbit';o.append(...nodes);d.append(o);return d};
+ const list=SECTORS.map((x,i)=>panel('',x.name,isOpen(i)?`${wins(i)} of 5 planets secured${wins(i)<NEED?`. Secure ${NEED} to move on.`:''}`:`Locked. Secure ${NEED} planets in ${SECTORS[i-1].name}.`,x.games.map(k=>planet(k,x.h,!isOpen(i)))));
+ list.push(panel('core','WARDEN CORE',galaxy.won.includes('warden')?'WARDEN is defeated. Come back for a faster time.':coreOpen()?'The core is exposed. End this.':'Locked. Clear a path through all four sectors.',[planet('warden',350,!coreOpen())]));
+ list.push(panel('moon','REST MOON','Always open. Feed the koi and breathe.',[planet('koi',160,false)]));
+ list.at(-1).querySelector('.planet').style.gridColumn='3/span 2';
+ $('map').replaceChildren(...list);
+}
+function drawTabs(){
+ $('tabs').replaceChildren(...[['map','Galaxy map'],['list','All games']].map(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',view===v);b.onclick=()=>{view=v;set('breach-view',v);menu()};return b}));
+ $('map').hidden=view!=='map';$('cards').hidden=$('full').hidden=view!=='list';
+}
 function menu(){
+ mission=false;drawTabs();drawMap();
  drawProfile();
  stop();show('menu');chain=null;
- $('cards').replaceChildren(...Object.entries(GAMES).map(([k,g])=>{
+ $('cards').replaceChildren(...LIST().map(k=>{const g=GAMES[k];
   const b=document.createElement('button');b.className='card';b.dataset.cat=CAT[k]||'puzzle';
-  b.innerHTML=`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg><b>${g.name}</b><u>${CATNAME[CAT[k]||'puzzle']}</u><em>${g.time?'⏱ '+g.time[level]+'s':'Relaxed, no timer'}<br>Best: ${bestText(k)}</em>`;b.onclick=()=>go(k);return b}));
+  b.innerHTML=`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg><b>${g.name}</b><u>${CATNAME[CAT[k]||'puzzle']}</u><em>${g.time?'⏱ '+g.time[level]+'s':'Relaxed, no timer'}<br>Best: ${bestText(k)}</em>`;b.onclick=()=>{mission=false;go(k)};return b}));
 }
+GAMES.warden={name:'WARDEN',tip:'Three phases. Memorise each code and type it in, while hitting BLOCK whenever the shield turns red. Phase 2 scrambles the keypad. Phase 3 wants the code BACKWARDS. 3 lives.',time:[90,75,60],run:warden};
 const isMs=k=>k==='reflex'||k==='kill';
 const bestKey=k=>'breach2-'+k+(k==='circuit'?'-pcb':k==='dodge'?'-moving':'')+level,unit=k=>isMs(k)?'ms':'s';
 const bestText=k=>{const v=get(bestKey(k));return v==null?'none':v+' '+unit(k)};
 function intro(k){
+ if(k==='warden'&&!coreOpen())return menu();
  stop();show('intro');chain=null;current=k;const g=GAMES[k];
  theme(k);$('introName').innerHTML=icon(k)+g.name;$('introTip').textContent=g.tip+(g.time?' Time limit: '+g.time[level]+' seconds.':'');
  $('introBest').textContent='Best: '+bestText(k);
+ $('introWarden').textContent=k==='warden'?'So you reached my core. You will not leave it.':mission?pick(TAUNT.start)+(sectorOf(k)>0?' I may cut your lights while you work.':''):'';
  $('levels').replaceChildren(...LEVELS.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===level);b.onclick=()=>{level=i;intro(k)};return b}));
 }
-const route=()=>{const k=location.hash.slice(1);Object.hasOwn(GAMES,k)?intro(k):menu()};
+const route=()=>{const k=location.hash.slice(1);if(k==='arena')return arenaHome();Object.hasOwn(GAMES,k)?intro(k):menu()};
 const go=k=>{if(location.hash.slice(1)===k)route();else location.hash=k};
 function clock(seconds){
  const run=id,end=performance.now()+seconds*1000;started=performance.now();
@@ -402,18 +498,23 @@ function start(k){
  $('clock').textContent=g.time?'⏱ '+g.time[level].toFixed(1)+'s':'';$('clock').classList.remove('low');bar(1);
  say(g.tip+' Get ready…');const run=id;
  const cd=document.createElement('div');cd.className='count';board.append(cd);
- ['3','2','1'].forEach((n,i)=>later(()=>{if(run===id)cd.innerHTML=`<b>${n}</b>`},i*660));later(()=>{if(run===id){cd.remove();g.run();if(g.time)clock(g.time[level])}},2000);
+ ['3','2','1'].forEach((n,i)=>later(()=>{if(run===id)cd.innerHTML=`<b>${n}</b>`},i*660));later(()=>{if(run===id){cd.remove();g.run();if(g.time)clock(g.time[level]);if(mission&&sectorOf(k)>0)sabotage(run,sectorOf(k)>1?2:1)}},2000);
+}
+function sabotage(run,times){
+ for(let i=0;i<times;i++)later(()=>{
+  if(run!==id)return;const d=document.createElement('div');d.className='blackout';d.textContent='◉ ◉';d.setAttribute('aria-label','Blackout');$('game').append(d);later(()=>d.remove(),650);
+ },3500+i*5500+rand(3000));
 }
 function finish(ok,detail,value){
  const k=current,g=GAMES[k];
  if(value==null)value=Math.round((performance.now()-started)/100)/10;
  const best=get(bestKey(k)),record=ok&&(best==null||value<best);
  if(record)set(bestKey(k),value);
- const earned=ok?reward(k):'';
+ const earned=ok?conquer(k)+reward(k):'';
  const summary=`${g.name}: ${ok?value+' '+unit(k):'failed'}`;results.push(summary);
  stop();
  if(chain&&chain.length){say(summary+'. Next hack…');$('board').replaceChildren();later(()=>start(chain.shift()),1800);return}
- show('end');theme(k);celebrate(chain?results.some(r=>!r.endsWith('failed')):ok);
+ show('end');theme(k);$('endWarden').textContent=k==='warden'?(ok?'No... my core... the galaxy was supposed to be mine...':'The core stays mine. Crawl back when you are ready.'):mission?pick(TAUNT[ok?'win':'lose']):'';celebrate(chain?results.some(r=>!r.endsWith('failed')):ok);
  $('endTitle').textContent=chain?'Gauntlet complete':g.name;
  $('score').textContent=chain?results.filter(r=>!r.endsWith('failed')).length+'/'+results.length+' HACKED':ok?'HACKED':'FAILED';
  $('detail').textContent=chain?results.join(' · '):(ok?(isMs(k)?'Average reaction: ':'Your time: ')+value+' '+unit(k)+'. ':'')+detail+(record?' New best!':'')+earned;
@@ -423,7 +524,7 @@ function celebrate(won){
  $('end').querySelectorAll('.confetti').forEach(c=>c.remove());
  if(won)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#4ee6ff','#ff6ad5','#ffd166','#3dffb0','#b07bff'][i%5];c.style.animationDelay=Math.random()*.5+'s';$('end').append(c)}
 }
-function full(){results=[];chain=Object.keys(GAMES).slice(1);start(Object.keys(GAMES)[0])}
+function full(){mission=false;results=[];chain=LIST().slice(1);start(LIST()[0])}
 function grid(n,labels,press){
  const board=$('board');board.style.gridTemplateColumns=`repeat(${n},1fr)`;
  const cells=[...labels].map((l,i)=>{const b=document.createElement('button');b.className='cell';b.textContent=l;
@@ -493,6 +594,8 @@ function memory(){
  }
  round();
 }
+// draw zero thin with a slash so it can't be mistaken for the letter O
+const zeros=c=>c.replace(/0/g,'<span class="zero">0</span>');
 function scan(){
  const run=id,total=4;let found=0,target='',lives=3;
  const board=$('board');board.className='codes';
@@ -501,8 +604,8 @@ function scan(){
  function round(){
   const set_=new Set();while(set_.size<25)set_.add(code());
   const list=[...set_];target=list[rand(25)];
-  const banner=document.createElement('div');banner.className='target';banner.innerHTML=`<small>FIND THIS CODE</small><strong>${target}</strong>`;
-  board.replaceChildren(banner,...list.map(c=>button(c,()=>press(c))));status();
+  const banner=document.createElement('div');banner.className='target';banner.innerHTML=`<small>FIND THIS CODE</small><strong>${zeros(target)}</strong>`;
+  board.replaceChildren(banner,...list.map(c=>{const b=button('',()=>press(c));b.innerHTML=zeros(c);return b}));status();
  }
  function status(){say(`${found}/${total} found   |   Lives: ${'■'.repeat(lives)}`)}
  function press(c){
@@ -1037,6 +1140,46 @@ function koiPond(){
  }
  status();raf=requestAnimationFrame(step);
 }
+function warden(){
+ const run=id,window_=[1700,1400,1100][level];let phase=0,lives=3,code=[],typed=[],ready=false,armed=false,jam=0,turn=0,over=false;
+ const board=$('board');board.className='pad';board.style.gridTemplateColumns='repeat(3,1fr)';
+ const screen=document.createElement('div');screen.className='code';
+ const shield=button('SHIELD IDLE',block);shield.className='shield';
+ const digits=[...'1234567890'].map(d=>button(d,()=>type(d)));digits[9].style.gridColumn='2';
+ board.replaceChildren(screen,shield,...digits);
+ const status=extra=>say(`Phase ${phase+1}/3   |   Lives: ${'■'.repeat(lives)}${extra?'   |   '+extra:''}`);
+ function hurt(text){if(over)return false;if(--lives<=0){over=true;finish(false,'WARDEN locked you out.');return false}status(text);shake();return true}
+ function arm(){later(()=>{if(run!==id||over)return;armed=true;shield.classList.add('armed');shield.textContent='BLOCK!';
+  jam=later(()=>{disarm();if(hurt('Shield breached!'))arm()},window_)},2500+rand(3000))}
+ function disarm(){armed=false;shield.classList.remove('armed');shield.textContent='SHIELD IDLE'}
+ let cooling=false;
+ function block(){
+  if(run!==id||over||cooling)return;
+  if(!armed){cooling=true;shield.textContent='JAMMED';later(()=>{cooling=false;if(!armed)shield.textContent='SHIELD IDLE'},1200);return}
+  clearTimeout(jam);disarm();status('Blocked!');arm();
+ }
+ function deal(){
+  if(run!==id||over)return;const mine=++turn;ready=false;typed=[];
+  code=Array.from({length:[3,4,5][level]+phase},()=>String(rand(10)));
+  if(phase===1){const order=shuffle(digits.map((_,i)=>i));digits.forEach((b,i)=>{b.style.order=order[i]+2;b.style.gridColumn='auto'});screen.style.order=0;shield.style.order=1}
+  screen.textContent='…';
+  code.forEach((d,i)=>{later(()=>{if(mine===turn)screen.textContent=d},500+i*700);later(()=>{if(mine===turn)screen.textContent=''},500+i*700+500)});
+  later(()=>{if(mine!==turn)return;ready=true;draw();status(phase===2?'Type it BACKWARDS':'Type the code')},500+code.length*700);
+  status(phase===2?'Watch. You will type it BACKWARDS':'Watch the code');
+ }
+ function draw(){screen.textContent=code.map((_,i)=>typed[i]??'_').join(' ')}
+ function type(d){
+  if(run!==id||over||!ready)return;
+  const want=phase===2?[...code].reverse():code;
+  if(d!==want[typed.length]){ready=false;if(hurt('Wrong digit! New code.'))later(deal,700);return}
+  typed.push(d);draw();
+  if(typed.length===want.length){ready=false;
+   if(++phase===3){over=true;clearTimeout(jam);disarm();screen.textContent='CORE DOWN';later(()=>finish(true,'You defeated WARDEN.'),900);return}
+   status('Phase broken!');later(deal,900)}
+ }
+ keys=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)block()}else if(/^[0-9]$/.test(e.key)&&!e.repeat)type(e.key)};
+ deal();arm();
+}
 addEventListener('keydown',e=>{
  if(e.key==='Escape')return go('');
  if(!$('game').hidden&&keys)keys(e);
@@ -1049,6 +1192,78 @@ $('play').onclick=()=>{results=[];start(current)};
 addEventListener('hashchange',route);
 $('full').onclick=full;
 $('again').onclick=()=>{if(chain)full();else{results=[];start(current)}};
+const DUELS={
+ draw:{name:'Quick Draw',tip:'Wait for green, then tap first. Tapping early gives your rival the point. First to 5.'},
+ match:{name:'Match Duel',tip:'Tap first when the two symbols are the same. A wrong tap gives your rival the point. First to 5.'},
+ tug:{name:'Data Tug',tip:'Tap fast to drag the data to your side. STOP when the screen turns red, or you get pushed back.'}
+};
+let vsBot=true,botLevel=1,p1Press=null,p2Press=null;
+function arenaHome(){
+ stop();p1Press=p2Press=null;show('arena');$('aSetup').hidden=false;$('aPlay').hidden=true;
+ const choice=(t,on,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',on);b.onclick=()=>{fn();arenaHome()};return b};
+ $('aFoe').replaceChildren(choice('🤖 Play the bot',vsBot,()=>vsBot=true),choice('👥 Two players',!vsBot,()=>vsBot=false));
+ $('aLevel').hidden=!vsBot;$('aLevel').replaceChildren(...LEVELS.map((n,i)=>choice(n+' bot',i===botLevel,()=>botLevel=i)));
+ $('aGames').replaceChildren(...Object.entries(DUELS).map(([k,d])=>{const b=document.createElement('button');b.innerHTML=`<b>${d.name}</b><span>${d.tip}</span>`;b.onclick=()=>duel(k);return b}));
+}
+function duel(kind){
+ stop();const run=id,score=[0,0],names=vsBot?['YOU','BOT']:['PLAYER 1','PLAYER 2'],stage=$('aStage');
+ let over=false,live=false,go_=false,pos=50,red=false,round=0;
+ $('aSetup').hidden=true;$('aPlay').hidden=false;stage.className='';stage.textContent='Ready';
+ $('p1').textContent=names[0]+(vsBot?'':' (A)');$('p2').textContent=names[1]+(vsBot?'':' (L)');$('p2').disabled=vsBot;
+ const msg=t=>$('aMsg').textContent=t,draw=()=>{$('s1').textContent=`${names[0]} ${score[0]}`;$('s2').textContent=`${score[1]} ${names[1]}`};
+ function win(w){over=true;live=false;stage.className='';stage.textContent=vsBot?(w===0?'🏆 YOU WIN':'BOT WINS'):`🏆 P${w+1} WINS`;msg('Tap below for another duel.')}
+ function point(w,why){
+  live=false;go_=false;stage.className='';score[w]++;draw();msg(`${names[w]} scores. ${why}`);
+  if(score[w]===5)return win(w);later(next,1400);
+ }
+ const botTime=()=>[560,420,310][botLevel]+rand([220,160,110][botLevel]);
+ function next(){
+  if(run!==id||over)return;const mine=++round;live=true;go_=false;stage.className='';
+  if(kind==='draw'){
+   stage.textContent='WAIT';later(()=>{if(mine!==round||!live)return;go_=true;stage.className='green';stage.textContent='NOW!';
+    if(vsBot)later(()=>{if(mine===round&&live)point(1,'The bot was faster.')},botTime()-100)},1500+rand(2800));
+  }else{
+   const syms=['▲','■','●','◆','★'];let n=0;
+   (function flip(){
+    if(mine!==round||!live||run!==id)return;
+    go_=++n>=5||Math.random()<.3;if(go_)n=0;const i=rand(5);
+    stage.textContent=syms[i]+'  '+syms[go_?i:(i+1+rand(4))%5];
+    const shown=n+':'+performance.now();stage.dataset.shown=shown;
+    if(vsBot&&go_)later(()=>{if(mine===round&&live&&stage.dataset.shown===shown)point(1,'The bot struck first.')},botTime()+80);
+    later(flip,1100);
+   })();
+  }
+ }
+ function press(w){
+  if(run!==id||over)return;
+  if(kind==='tug'){
+   if(!live)return;
+   pos+=(w===0?-1:1)*(red?-7:3);pos=Math.max(0,Math.min(100,pos));knob();
+   if(red)msg(`${names[w]} tapped on red and slipped back!`);
+   if(pos<=0||pos>=100)win(pos<=0?0:1);
+   return;
+  }
+  if(!live)return;
+  if(go_)point(w,kind==='draw'?'Fastest finger.':'Perfect match.');
+  else point(1-w,kind==='draw'?`${names[w]} tapped too early.`:`${names[w]} struck a mismatch.`);
+ }
+ const knob=()=>{const k=stage.querySelector('.rope i');if(k)k.style.left=pos+'%'};
+ p1Press=()=>press(0);p2Press=vsBot?null:()=>press(1);
+ draw();msg(DUELS[kind].tip);
+ if(kind==='tug'){
+  $('s1').textContent=`◀ ${names[0]}`;$('s2').textContent=`${names[1]} ▶`;
+  later(()=>{
+   stage.innerHTML='<div class="rope"><i></i></div>';knob();live=true;msg('TAP!');
+   (function lights(){if(run!==id||over)return;later(()=>{if(over)return;red=true;stage.className='red';msg('STOP!');later(()=>{if(over)return;red=false;stage.className='';msg('TAP!');lights()},900+rand(600))},2000+rand(2500))})();
+   if(vsBot)(function bot(){if(run!==id||over)return;later(()=>{if(!over&&(!red||Math.random()<[.3,.12,.04][botLevel]))press(1);bot()},[240,180,135][botLevel]+rand(50))})();
+  },2500);
+ }else later(next,2500);
+}
+[['p1',()=>p1Press],['p2',()=>p2Press]].forEach(([el,get_])=>{
+ $(el).onpointerdown=e=>{e.preventDefault();const f=get_();if(f)f()};$(el).onclick=e=>{const f=get_();if(e.detail===0&&f)f()};
+});
+addEventListener('keydown',e=>{if($('arena').hidden||e.repeat)return;const k=e.key.toLowerCase(),f=k==='a'?p1Press:k==='l'?p2Press:null;if(f){e.preventDefault();f()}});
+$('toArena').onclick=()=>go('arena');$('aBack').onclick=()=>go('');$('aAgain').onclick=arenaHome;
 const boot=d=>{level=d.level??1;route()};
 window.claude?.hot?.snapshot(()=>({level}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
