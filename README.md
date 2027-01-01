@@ -18,6 +18,18 @@ Secure planets to unlock four sectors, then face the WARDEN boss.
 
 Five modes (Quick Draw, Match Duel, Data Tug, Ping Pong, Light Trails) against a bot, with a friend on the same device, or online by username, room code or invite link. Matches have rematches, a series score and emoji reactions. Room codes use the free PeerJS service and connect the two devices directly, so each player's IP address is visible to the other.
 
+## Accounts
+
+Create an account with any username and password (no email) and customize an avatar. Accounts and progress are stored in your browser. A transfer code moves an account to another device. Do not reuse a real password.
+
+## PETTY
+
+A troll game: 10 rooms against a firewall that cheats, with checkpoints and misleading hints.
+
+## New Year event
+
+On 31 December and 1 January the menu shows a countdown, fireworks and the Midnight Breach challenge.
+
 ## Run it
 
 Open `index.html` in a web browser. There is nothing to install. Best scores, XP and streaks are saved in your browser.

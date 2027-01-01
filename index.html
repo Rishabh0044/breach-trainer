@@ -30,15 +30,56 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:110px;text-align:left;padding:12px}
 .card b{color:var(--go)}.card span{display:block;color:var(--dim);font-size:13px}.card em{display:block;color:var(--amber);font-size:13px;font-style:normal}
 </style>
+<section id="me" hidden>
+<header><h1 id="meTitle"></h1></header>
+<div class="panel" id="authBox">
+<p>Welcome back. Log in to load your progress.</p>
+<input id="accName" class="name" maxlength="16" placeholder="Username" autocomplete="off" autocapitalize="off" aria-label="Username">
+<input id="accPass" class="name" type="password" maxlength="40" placeholder="Password" autocomplete="off" aria-label="Password">
+<label class="accshow"><input type="checkbox" id="accShow"> Show password</label>
+<button class="btn primary" id="accLogin">Log in</button>
+<button class="btn" id="toSignup">New here? Create an account</button>
+<details><summary>Moving from another device?</summary><p>Paste your transfer code here, type your username and password above, then import.</p>
+<textarea id="importCode" rows="3" aria-label="Transfer code"></textarea><button class="btn" id="accImport">Import my account</button></details>
+</div>
+<div class="panel" id="signupBox" hidden>
+<p>Make up any username and password. No email needed. <b>Don't use a password from a real account.</b></p>
+<input id="newName" class="name" maxlength="16" placeholder="Choose a username" autocomplete="off" autocapitalize="off" aria-label="Choose a username">
+<input id="newPass" class="name" type="password" maxlength="40" placeholder="Choose a password" autocomplete="off" aria-label="Choose a password">
+<input id="newPass2" class="name" type="password" maxlength="40" placeholder="Password again" autocomplete="off" aria-label="Type the password again">
+<label class="accshow"><input type="checkbox" id="newShow"> Show password</label>
+<button class="btn primary" id="accCreate">Create account</button>
+<button class="btn" id="toLogin">I already have an account</button>
+</div>
+<div class="panel" id="userBox" hidden>
+<div id="bigFace" class="face big"></div><strong id="userTitle"></strong>
+<small>CUSTOMIZE YOUR AVATAR</small><div id="parts"></div><button class="btn" id="accRandom">🎲 Surprise me</button>
+<hr><p>Your progress is saved on this device. To play on another one, copy your transfer code and import it there.</p>
+<button class="btn" id="accExport">Copy transfer code</button><textarea id="exportCode" rows="3" readonly hidden aria-label="Your transfer code"></textarea>
+<button class="btn" id="accLogout">Log out</button>
+</div>
+<p id="accMsg" role="status"></p>
+<button class="btn" id="accBack">Menu</button>
+</section>
+<section id="petty" hidden>
+<header><h1 data-t="PETTY">PETTY</h1><p>A firewall with feelings. It does not play fair.</p></header>
+<div class="panel"><small id="pCount"></small><div id="pFace" aria-hidden="true">😈</div><p id="pSay" role="status"></p><div id="pRoom"></div></div>
+<p id="pHint"></p>
+<button class="btn" id="pBack">Menu</button>
+</section>
 <section id="menu">
 <header><h1 data-t="BREACH">BREACH</h1>
 <p class="sub">GALACTIC HACK ACADEMY</p>
 <p>Choose your mission. All systems here are fictional.</p></header>
+<div id="account" class="panel"><div id="myFace" class="face"></div><div><small id="whoLabel">PLAYING AS</small><strong id="whoName"></strong></div><button class="btn" id="toAccount"></button></div>
+<div id="newyear" class="panel" hidden><small>NEW YEAR EVENT</small><strong id="nyClock"></strong>
+<button class="btn primary" id="nyStart" style="width:100%">🎆 Play Midnight Breach</button><span id="nyBest"></span></div>
 <div id="profile">
 <div class="panel"><small>YOUR RANK</small><strong id="rank"></strong><div id="xpbar"><i></i></div><span id="xptext"></span></div>
 <div class="panel"><small>DAILY CHALLENGE</small><strong id="streak"></strong><div id="daily"></div><span id="dailytext"></span></div>
 </div>
 <button class="btn primary" id="toArena" style="width:100%;margin-bottom:4px">⚔ VERSUS ARENA</button>
+<button class="btn" id="toPetty">😈 PETTY: the firewall that cheats<span id="pettyBest"></span></button>
 <div class="levels" id="tabs"></div>
 <div id="map"></div>
 <div id="cards"></div>
@@ -132,6 +173,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div id="score"></div>
 <p id="detail"></p>
 <p class="warden" id="endWarden"></p>
+<button class="btn" id="nyShare" hidden>Copy my time to challenge friends</button><p id="nyText"></p>
 <button class="btn primary" id="again">Play again (Enter)</button>
 <button class="btn" id="home">Menu</button>
 </section>
@@ -142,7 +184,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="levels" id="aFoe"></div>
 <div class="levels" id="aLevel"></div>
 <div id="room" hidden>
-<div id="roomForm"><input id="userName" class="name" maxlength="16" placeholder="Your username" autocomplete="off" aria-label="Your username"><button class="btn primary" id="roomHost">Create a room</button><div class="join"><input id="roomInput" maxlength="16" placeholder="Code or name" autocomplete="off" aria-label="Room code or friend's username"><button class="btn" id="roomJoin">Join</button></div></div>
+<div id="friendFace" class="face" hidden></div><div id="roomForm"><input id="userName" class="name" maxlength="16" placeholder="Your username" autocomplete="off" aria-label="Your username"><button class="btn primary" id="roomHost">Create a room</button><div class="join"><input id="roomInput" maxlength="16" placeholder="Code or name" autocomplete="off" aria-label="Room code or friend's username"><button class="btn" id="roomJoin">Join</button></div></div>
 <div id="roomCode"></div><button class="btn" id="invite" hidden>Copy invite link</button><p id="inviteLink"></p><p id="roomMsg" aria-live="polite"></p><button class="btn" id="roomLeave">Leave room</button>
 </div>
 <div id="aGames"></div>
@@ -161,6 +203,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 </section>
 <button class="btn" id="mute" style="display:block;margin:14px auto 0"></button>
 </main>
+<canvas id="fx" aria-hidden="true"></canvas>
 <style>
 :root{--bg:#05030f;--panel:#171238b8;--line:#4b3f8f;--ink:#eef0ff;--dim:#aaa6d8;--go:#3dffb0;--bad:#ff4d7d;--amber:#ffd166;--cy:#4ee6ff;--vi:#b07bff}
 html{background:var(--bg)}
@@ -331,6 +374,24 @@ h2 .icon{width:38px;height:38px;padding:7px;stroke:var(--acc);box-shadow:0 0 0 1
 #aEmo{display:flex;gap:6px;justify-content:center;margin-top:8px}#aEmo[hidden]{display:none}#aEmo button{font-size:22px;padding:6px 10px}
 .emo{position:fixed;left:50%;top:40%;font-size:72px;z-index:30;pointer-events:none;text-align:center;translate:-50% 0;animation:float 1.6s ease-out forwards}.emo small{display:block;font-size:13px;color:var(--ink)}
 @keyframes float{from{transform:scale(.4)}30%{transform:scale(1.2)}to{transform:translateY(-140px);opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+#newyear{margin-top:12px;border-color:var(--amber);box-shadow:0 0 30px #ffd16655;background:linear-gradient(160deg,#4a2b6acc,#1a0b2add)}#newyear small{color:var(--amber)}#newyear strong{color:var(--amber)}
+body.festive h1{background-image:linear-gradient(100deg,#ffd166,#fff 35%,#ff6ad5 65%,#ffd166)}#nyText{font-size:13px;user-select:all}#nyText:empty{display:none}
+#account{display:flex;align-items:center;gap:12px;margin:12px 0;text-align:left}#account>div:nth-child(2){flex:1;min-width:0}#account strong{margin:0;overflow:hidden;text-overflow:ellipsis}
+.face{width:56px;height:56px;flex:none}.face svg{display:block;width:100%;height:100%}.face.big{width:140px;height:140px;margin:0 auto 6px}
+#authBox,#signupBox,#userBox{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}#authBox input.name,#signupBox input.name,#me textarea{width:100%;box-sizing:border-box}#me textarea{background:#05030f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px monospace}
+.accpair,.part{display:flex;gap:8px;align-items:center}.accpair>*{flex:1}.part span{flex:1}.part button{min-width:48px}.accshow{font-size:13px}#me summary{cursor:pointer;color:var(--cy)}#me details>*{margin-top:8px}#me{text-align:center}#accMsg:empty{display:none}
+#room .face{margin:6px auto}
+#toPetty{width:100%;margin:4px 0;border-color:#ff5468;box-shadow:0 0 18px #ff546855}#toPetty span{display:block;font-size:12px;color:var(--dim)}
+#petty{text-align:center}#pFace{font-size:54px;line-height:1.2}#pSay{min-height:3em;font-size:17px}#pHint{font-size:13px;color:var(--amber);min-height:1.5em}
+#pRoom{position:relative;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#pRoom .red{background:#ff2e4d;border-color:#ff8090;color:#fff;font-weight:700}#pRoom .run{position:absolute;touch-action:none}
+#pSay .word{background:none!important;border:0!important;box-shadow:none!important;padding:0;margin:0;min-height:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:none;cursor:default}
+#pRoom .pbar{width:90%;height:18px;border-radius:9px;background:#05030f;border:1px solid var(--line);overflow:hidden}#pRoom .pbar i{display:block;height:100%;width:0;background:var(--go)}
+#pRoom .pop{width:240px;border:2px solid var(--line);border-radius:12px;background:#140f38;padding:10px}#pRoom .pop nav{display:flex;justify-content:flex-end;gap:6px}#pRoom .pop nav button{width:40px;height:36px;padding:0}
+#pRoom input{font:700 18px Orbitron,sans-serif;text-align:center;background:#05030f;color:var(--ink);border:2px solid var(--cy);border-radius:12px;padding:10px;width:80%;box-sizing:border-box}
+#pRoom .row{display:flex;gap:14px}#pRoom .door{width:110px;height:170px;font-size:16px}#pRoom .big{font-size:60px;background:none;border:0;padding:0}#pRoom .tiny{font-size:11px;padding:3px 8px;opacity:.55}#pRoom strong{font:900 22px Orbitron,sans-serif}
+#pRoom .shell{position:relative;width:100%;height:170px}#pRoom .shell .door{position:absolute;top:0;width:32%;transition:left .28s}
 /* result screen */
 #end{overflow:hidden;padding:30px 16px}
 #score{font-size:44px;padding:18px 0}#end.lost #score{color:var(--bad);text-shadow:0 0 24px var(--bad)}
@@ -388,8 +449,12 @@ pin:'M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M
  if(!calm)(function loop(){const g=document.getElementById('game');if(g.hidden)draw(true);requestAnimationFrame(loop)})();
 })();
 let started=0,level=1,id=0,current=null,chain=null,results=[],keys=null,keyUps=null,timeouts=[],raf=0;
-const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const PROGRESS=/^(breach2-[a-z]+(-pcb|-moving)?[0-2]|breach-profile|breach-galaxy|breach-ny|breach-petty)$/;
+let session='';
+const slot=k=>session&&PROGRESS.test(k)?'u:'+session+':'+k:k;
+const get=k=>{try{return JSON.parse(localStorage.getItem(slot(k)))}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(slot(k),JSON.stringify(v))}catch(e){}};
+{const u=get('breach-session');if(u&&(get('breach-accounts')||{})[u])session=u}
 const later=(f,ms)=>{const t=setTimeout(f,ms);timeouts.push(t);return t};
 const rand=n=>Math.floor(Math.random()*n);
 const BAD=/wrong|too early|too slow|too late|missed|nothing there|red packet|shield|not a match|hit!|spoiled|ate it|held too long|released too early/i;
@@ -433,7 +498,7 @@ const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=
 addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#board'))return;const r=document.createElement('i');r.className='ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);setTimeout(()=>r.remove(),500)},true);
 const bar=f=>$('timer').firstChild.style.width=Math.max(0,f*100)+'%';
 function stop(){id++;timeouts.forEach(clearTimeout);timeouts=[];cancelAnimationFrame(raf);keys=null;keyUps=null;bar(0);document.querySelectorAll('.blackout').forEach(x=>x.remove())}
-function show(s){if(s!=='arena'){closeNet();match=null}for(const x of['menu','intro','game','end','arena'])$(x).hidden=x!==s}
+function show(s){if(s!=='arena'){closeNet();match=null}for(const x of['menu','intro','game','end','arena','me','petty'])$(x).hidden=x!==s}
 const RANKS=[[0,'Script Kiddie'],[100,'Code Runner'],[300,'Cipher Breaker'],[700,'Netrunner'],[1500,'Ghost Hacker']];
 const dayKey=(back=0)=>{const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const prof=Object.assign({xp:0,day:'',done:[],streak:0,last:''},get('breach-profile'));
@@ -508,8 +573,8 @@ function drawTabs(){
  $('map').hidden=view!=='map';$('cards').hidden=$('full').hidden=view!=='list';
 }
 function menu(){
- mission=false;drawTabs();drawMap();
- drawProfile();
+ endMidnight();mission=false;drawTabs();drawMap();
+ drawProfile();drawAccount();drawPetty();
  stop();show('menu');chain=null;
  $('cards').replaceChildren(...LIST().map(k=>{const g=GAMES[k];
   const b=document.createElement('button');b.className='card';b.dataset.cat=CAT[k]||'puzzle';
@@ -520,6 +585,7 @@ const isMs=k=>k==='reflex'||k==='kill';
 const bestKey=k=>'breach2-'+k+(k==='circuit'?'-pcb':k==='dodge'?'-moving':'')+level,unit=k=>isMs(k)?'ms':'s';
 const bestText=k=>{const v=get(bestKey(k));return v==null?'none':v+' '+unit(k)};
 function intro(k){
+ endMidnight();
  if(k==='warden'&&!coreOpen())return menu();
  stop();show('intro');chain=null;current=k;const g=GAMES[k];
  theme(k);$('introName').innerHTML=icon(k)+g.name;$('introTip').textContent=g.tip+(g.time?' Time limit: '+g.time[level]+' seconds.':'');
@@ -527,7 +593,7 @@ function intro(k){
  $('introWarden').textContent=k==='warden'?'So you reached my core. You will not leave it.':mission?pick(TAUNT.start)+(sectorOf(k)>0?' I may cut your lights while you work.':''):'';
  $('levels').replaceChildren(...LEVELS.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===level);b.onclick=()=>{level=i;intro(k)};return b}));
 }
-const route=()=>{const k=location.hash.slice(1);if(k==='arena')return arenaHome();Object.hasOwn(GAMES,k)?intro(k):menu()};
+const route=()=>{const k=location.hash.slice(1);if(k==='arena')return arenaHome();if(k==='account')return accountScreen();if(k==='signup')return accountScreen(true);if(k==='petty')return pettyOpen();Object.hasOwn(GAMES,k)?intro(k):menu()};
 const go=k=>{if(location.hash.slice(1)===k)route();else location.hash=k};
 function clock(seconds){
  const run=id,end=performance.now()+seconds*1000;started=performance.now();let beat=6;
@@ -553,6 +619,7 @@ function sabotage(run,times){
  },3500+i*5500+rand(3000));
 }
 function finish(ok,detail,value){
+ if(midnight){if(ok)midnight.total+=(performance.now()-started)/1000;else chain=[]}
  const k=current,g=GAMES[k];
  if(value==null)value=Math.round((performance.now()-started)/100)/10;
  const best=get(bestKey(k)),record=ok&&(best==null||value<best);
@@ -561,18 +628,22 @@ function finish(ok,detail,value){
  const summary=`${g.name}: ${ok?value+' '+unit(k):'failed'}`;results.push(summary);
  stop();
  if(chain&&chain.length){say(summary+'. Next hack…');$('board').replaceChildren();later(()=>start(chain.shift()),1800);return}
+ $('nyShare').hidden=true;$('nyText').textContent='';
  show('end');theme(k);$('endWarden').textContent=k==='warden'?(ok?'No... my core... the galaxy was supposed to be mine...':'The core stays mine. Crawl back when you are ready.'):mission?pick(TAUNT[ok?'win':'lose']):'';celebrate(chain?results.some(r=>!r.endsWith('failed')):ok);
  $('endTitle').textContent=chain?'Gauntlet complete':g.name;
+ const nyDone=midnight;
  $('score').textContent=chain?results.filter(r=>!r.endsWith('failed')).length+'/'+results.length+' HACKED':ok?'HACKED':'FAILED';
  $('detail').textContent=chain?results.join(' · '):(ok?(isMs(k)?'Average reaction: ':'Your time: ')+value+' '+unit(k)+'. ':'')+detail+(record?' New best!':'')+earned;
+ if(nyDone)midnightResult(ok);
 }
 function celebrate(won){
+ if(won&&nyOn())fireworks(4);
  sfx(won?'win':'lose');
  $('end').classList.toggle('lost',!won);$('badge').textContent=won?'✓':'✕';
  $('end').querySelectorAll('.confetti').forEach(c=>c.remove());
  if(won)for(let i=0;i<40;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=['#4ee6ff','#ff6ad5','#ffd166','#3dffb0','#b07bff'][i%5];c.style.animationDelay=Math.random()*.5+'s';$('end').append(c)}
 }
-function full(){mission=false;results=[];chain=LIST().slice(1);start(LIST()[0])}
+function full(){endMidnight();mission=false;results=[];chain=LIST().slice(1);start(LIST()[0])}
 function grid(n,labels,press){
  const board=$('board');board.style.gridTemplateColumns=`repeat(${n},1fr)`;
  const cells=[...labels].map((l,i)=>{const b=document.createElement('button');b.className='cell';b.textContent=l;
@@ -1239,7 +1310,7 @@ $('quit').onclick=$('home').onclick=$('back').onclick=()=>go('');
 $('play').onclick=()=>{results=[];start(current)};
 addEventListener('hashchange',route);
 $('full').onclick=full;
-$('again').onclick=()=>{if(chain)full();else{results=[];start(current)}};
+$('again').onclick=()=>{if(nyLast){startMidnight();return}if(chain)full();else{results=[];start(current)}};
 const DUELS={
  draw:{name:'Quick Draw',pad:'tap',to:5,tip:'Wait for green, then tap first. Tapping early gives your rival the point. First to 5.'},
  match:{name:'Match Duel',pad:'tap',to:5,tip:'Tap first when the two symbols are the same. A wrong tap gives your rival the point. First to 5.'},
@@ -1287,7 +1358,7 @@ function openRoom(code){ // no code = host a new room
   const timer=setTimeout(()=>{if(net===mine&&!mine.ready&&!(host&&peer.open))fail(NO_ROOM)},12000);
   const wire=c=>{
    mine.conn=c;
-   c.on('open',()=>{if(net!==mine)return;mine.ready=true;clearTimeout(timer);c.send({t:'hello',name});series=[0,0];sfx('point');arenaHome()});
+   c.on('open',()=>{if(net!==mine)return;mine.ready=true;clearTimeout(timer);c.send({t:'hello',name,face:session?myAccount().avatar:null});series=[0,0];sfx('point');arenaHome()});
    c.on('data',d=>{if(net===mine&&d&&typeof d==='object')receive(d)});
    c.on('close',()=>fail('Your friend left the room.'));
   };
@@ -1304,7 +1375,7 @@ function openRoom(code){ // no code = host a new room
 function receive(d){
  if(d.t==='emo'){if(Number.isInteger(d.e)&&d.e>=0&&d.e<EMOJI.length)popEmoji(d.e,net.friend||'Friend');return}
  if(net.host&&d.t==='rematch'){if(match&&match.V&&match.V.win>=0)startHost(match.kind);return}
- if(d.t==='hello'){net.friend=cleanName(d.name);if(!match)arenaHome();return}
+ if(d.t==='hello'){net.friend=cleanName(d.name);net.face=d.face?cleanAvatar(d.face):null;if(!match)arenaHome();return}
  if(net.host){ // the guest may only send inputs
   if(d.t==='in'&&match&&typeof d.a==='string')match.input(1,d.a,Number(d.v),Number(d.tok));
   return;
@@ -1324,7 +1395,9 @@ function arenaHome(){
  $('room').hidden=!online();$('roomForm').hidden=!!net;roomMsg('');
  $('roomCode').textContent=net&&net.host?net.code:'';
  if(net){const who=net.friend||'Friend';roomMsg(!ready?(net.host?`Friends can join with this code or your username, ${net.name}. Wait here.${net.note}`:'Connecting…'):net.host?`${who} connected! Pick a duel.`:`Connected! Waiting for ${who} to pick a duel.`)}
- if(!$('userName').value)$('userName').value=cleanName(get('breach-name'));
+ $('userName').readOnly=!!session;if(session)$('userName').value=myAccount().name;
+ else if(!$('userName').value)$('userName').value=cleanName(get('breach-name'));
+ $('friendFace').innerHTML=net&&net.ready&&net.face?avatarSVG(net.face):'';$('friendFace').hidden=!$('friendFace').innerHTML;
  $('invite').hidden=!(net&&net.host&&!ready);$('invite').textContent='Copy invite link';$('inviteLink').textContent='';
  const can=!online()||(ready&&net.host);
  $('aGames').replaceChildren(...Object.entries(DUELS).map(([k,d])=>{const b=document.createElement('button');b.disabled=!can;b.innerHTML=`<b>${d.name}</b><span>${d.tip}</span>`;b.onclick=()=>startHost(k);return b}));
@@ -1364,6 +1437,7 @@ function render(){
  const won=V.win===0||V.win===1?V.win:-1;
  if(score.join()!==m.seen){m.seen=score.join();if(won<0)sfx('point')}
  if(won>=0&&m.won<0)sfx(foe!=='local'&&won!==m.me?'lose':'win');
+ if(won>=0&&m.won<0&&nyOn()&&(foe==='local'||won===m.me))fireworks(5);
  m.won=won;
  $('aRematch').hidden=won<0;
  const sr=Array.isArray(V.series)?V.series.map(num):[0,0];
@@ -1555,6 +1629,296 @@ $('toArena').onclick=()=>go('arena');$('aBack').onclick=()=>go('');
 $('aAgain').onclick=()=>{if(net&&net.ready&&!net.host){closeNet();arenaHome()}else{if(online())sendNet({t:'lobby'});arenaHome()}};
 const invited=cleanName(new URLSearchParams(location.search).get('join'));
 if(invited){foe='net';$('roomInput').value=invited;history.replaceState(null,'',location.pathname+'#arena')}
+// ---------- New Year event: shows on 31 December and 1 January (player's own clock) ----------
+const nyOn=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()===31||d.getMonth()===0&&d.getDate()===1};
+const NY_GAMES=['reflex','scan','rotor'];
+let midnight=null,nyLast=false,fxRaf=0,sparks=[];
+function fireworks(bursts){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ for(let b=0;b<bursts;b++){const cx=c.width*(.15+Math.random()*.7),cy=c.height*(.1+Math.random()*.45),hue=rand(360),wait=b*.28;
+  for(let i=0;i<46;i++){const a=i/46*6.283,v=70+Math.random()*130;sparks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,hue,age:-wait})}}
+ if(fxRaf)return;let last=performance.now();
+ (function draw(t){
+  const dt=Math.min(Math.max((t||last)-last,0),40)/1000;last=t||last;x.clearRect(0,0,c.width,c.height);
+  sparks=sparks.filter(p=>p.age<1.5);
+  for(const p of sparks){p.age+=dt;if(p.age<0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=110*dt;p.vx*=.985;x.fillStyle=`hsl(${p.hue} 95% 68% / ${Math.max(0,1-p.age/1.5)})`;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill()}
+  fxRaf=sparks.length?requestAnimationFrame(draw):0;if(!fxRaf)x.clearRect(0,0,c.width,c.height);
+ })(last);
+}
+let nyWaiting=null;
+function nyTick(){
+ const on=nyOn();$('newyear').hidden=!on;document.body.classList.toggle('festive',on);
+ if(!on)return;
+ const now=new Date(),eve=now.getMonth()===11,year=eve?now.getFullYear()+1:now.getFullYear();
+ if(eve){const s=Math.max(0,Math.ceil((new Date(year,0,1)-now)/1000)),two=n=>String(n).padStart(2,'0');
+  $('nyClock').textContent=`${two(Math.floor(s/3600))}:${two(Math.floor(s/60)%60)}:${two(s%60)} to ${year}`}
+ else $('nyClock').textContent=`🎉 Happy New Year ${year}!`;
+ if(nyWaiting===true&&!eve&&$('game').hidden){fireworks(8);sfx('win')}
+ nyWaiting=eve;
+ const best=get('breach-ny');$('nyBest').textContent=(best?`Your best: ${best}s. `:'')+'Three hacks in a row on Hacker level. +100 XP the first time.';
+}
+function startMidnight(){
+ midnight={total:0,prev:midnight?midnight.prev:level};level=1;mission=false;results=[];chain=NY_GAMES.slice(1);start(NY_GAMES[0]);
+}
+function endMidnight(){if(midnight){level=midnight.prev;midnight=null}nyLast=false}
+function midnightResult(ok){
+ const total=Math.round(midnight.total*10)/10,best=get('breach-ny');let extra='';
+ if(ok){
+  if(best==null){prof.xp+=100;set('breach-profile',prof);extra=' +100 XP event bonus.'}
+  if(best==null||total<best){set('breach-ny',total);extra+=' New best!'}
+  fireworks(7);
+ }
+ $('endTitle').textContent='Midnight Breach';$('score').textContent=ok?total+'s':'FAILED';
+ $('detail').textContent=ok?'All three hacked.'+extra:results.at(-1)+'. All three must be hacked. Try again.';
+ $('nyShare').hidden=!ok;$('nyShare').textContent='Copy my time to challenge friends';$('nyText').textContent='';
+ $('nyShare').onclick=()=>{
+  const text=`I cracked Midnight Breach in ${total}s. Can you beat it? ${location.href.split(/[?#]/)[0]}`;$('nyText').textContent=text;
+  try{navigator.clipboard.writeText(text).then(()=>$('nyShare').textContent='Copied!',()=>{})}catch(e){}
+ };
+ level=midnight.prev;midnight=null;nyLast=true;
+}
+$('nyStart').onclick=startMidnight;
+nyTick();setInterval(nyTick,1000);if(nyOn())later(()=>fireworks(3),300);
+// ---------- accounts: stored in this browser, moved between devices with a transfer code ----------
+const PARTS={colour:['Cyan','Violet','Pink','Lime','Gold','Coral'],head:['Round','Square','Hex','Ghost'],eyes:['Dots','Visor','Big','Wink','Angry'],mouth:['Smile','Flat','Grin','Surprised'],gear:['None','Antenna','Headphones','Horns','Crown','Cap'],backdrop:['Space','Nebula','Matrix','Sunset','Ice']};
+const cleanAvatar=a=>Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,Number.isInteger(a?.[k])&&a[k]>=0&&a[k]<v.length?a[k]:0]));
+const randomAvatar=()=>Object.fromEntries(Object.entries(PARTS).map(([k,v])=>[k,rand(v.length)]));
+function avatarSVG(a){
+ a=cleanAvatar(a);
+ const c=['#4ee6ff','#b07bff','#ff6ad5','#7dff8a','#ffd166','#ff7a70'][a.colour],bg=['#14103a','#3a1250','#06281a','#55223a','#143a55'][a.backdrop],k='#0b0820';
+ const head=[`<circle cx="50" cy="56" r="28" fill="${c}"/>`,`<rect x="23" y="30" width="54" height="52" rx="11" fill="${c}"/>`,`<path d="M50 26L77 41V71L50 86L23 71V41Z" fill="${c}"/>`,`<path d="M22 86V55a28 28 0 0 1 56 0V86l-9-7-9 7-10-7-10 7-9-7Z" fill="${c}"/>`][a.head];
+ const dot=(x,r)=>`<circle cx="${x}" cy="52" r="${r}" fill="${k}"/>`,line=d=>`<path d="${d}" fill="none" stroke="${k}" stroke-width="3.5" stroke-linecap="round"/>`;
+ const eyes=[dot(40,4.5)+dot(60,4.5),`<rect x="30" y="46" width="40" height="12" rx="6" fill="${k}"/><rect x="36" y="50" width="28" height="4" rx="2" fill="#fff"/>`,`<circle cx="39" cy="52" r="8" fill="#fff"/><circle cx="61" cy="52" r="8" fill="#fff"/>`+dot(39,4)+dot(61,4),dot(40,4.5)+line('M55 52h11'),line('M33 45l13 6M67 45l-13 6')+dot(40,3.5)+dot(60,3.5)][a.eyes];
+ const mouth=[line('M40 66q10 9 20 0'),line('M41 68h18'),`<path d="M38 64h24q-2 12-12 12T38 64Z" fill="${k}"/>`,`<circle cx="50" cy="69" r="5" fill="${k}"/>`][a.mouth];
+ const gear=['',`<path d="M50 30V13" stroke="#fff" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="#ffd166"/>`,`<path d="M20 56V47a30 30 0 0 1 60 0v9" fill="none" stroke="#fff" stroke-width="5"/><rect x="14" y="49" width="12" height="20" rx="5" fill="#fff"/><rect x="74" y="49" width="12" height="20" rx="5" fill="#fff"/>`,`<path d="M27 39L19 17l21 14ZM73 39l8-22-21 14Z" fill="#ff5468"/>`,`<path d="M31 32L29 12l12 10 9-14 9 14 12-10-2 20Z" fill="#ffd166"/>`,`<path d="M27 37a23 19 0 0 1 46 0Z" fill="#ff5468"/><rect x="50" y="33" width="34" height="6" rx="3" fill="#ff5468"/>`][a.gear];
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="${bg}" stroke="${c}" stroke-width="2"/>${head}${eyes}${mouth}${gear}</svg>`;
+}
+const accounts=()=>get('breach-accounts')||{};
+const myAccount=()=>accounts()[session];
+const progressKeys=()=>{const out=[],pre=session?'u:'+session+':':'';try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre)&&PROGRESS.test(k.slice(pre.length)))out.push(k.slice(pre.length))}}catch(e){}return out};
+function reload(){ // refresh everything held in memory after switching player
+ Object.assign(prof,{xp:0,day:'',done:[],streak:0,last:''},get('breach-profile'));
+ galaxy.won=get('breach-galaxy')?.won||[];results=[];$('userName').value='';
+}
+function useAccount(u){session=u;set('breach-session',u);reload()}
+async function scramble(salt,pass){
+ const text=salt+':'+pass;
+ if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+ let h=2166136261;for(const c of text)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return 'f'+h;
+}
+const accMsg=t=>$('accMsg').textContent=t;
+function drawAccount(){
+ const a=myAccount();
+ $('myFace').innerHTML=avatarSVG(a?a.avatar:{eyes:1});$('whoName').textContent=a?a.name:'Guest';
+ $('toAccount').textContent=a?'My account':'Log in / Sign up';
+}
+function drawCustom(){
+ const a=myAccount();$('bigFace').innerHTML=avatarSVG(a.avatar);$('userTitle').textContent=a.name;
+ $('parts').replaceChildren(...Object.entries(PARTS).map(([k,names])=>{
+  const row=document.createElement('div');row.className='part';
+  const arrow=(t,step,label)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.setAttribute('aria-label',label+' '+k);b.onclick=()=>{a.avatar[k]=(a.avatar[k]+step+names.length)%names.length;saveAvatar(a.avatar);row.querySelector('span').textContent=k[0].toUpperCase()+k.slice(1)+': '+names[a.avatar[k]]};return b};
+  const label=document.createElement('span');label.textContent=k[0].toUpperCase()+k.slice(1)+': '+names[a.avatar[k]];
+  row.append(arrow('◀',-1,'Previous'),label,arrow('▶',1,'Next'));return row;
+ }));
+}
+function saveAvatar(av){const all=accounts();all[session].avatar=av;set('breach-accounts',all);$('bigFace').innerHTML=avatarSVG(av)}
+function accountScreen(signup){
+ stop();show('me');accMsg('');
+ $('authBox').hidden=!!session||!!signup;$('signupBox').hidden=!!session||!signup;$('userBox').hidden=!session;$('exportCode').hidden=true;$('importCode').value='';
+ for(const x of['accPass','newPass','newPass2'])$(x).value='';
+ const title=session?'ACCOUNT':signup?'SIGN UP':'LOG IN';$('meTitle').textContent=$('meTitle').dataset.t=title;
+ $('accExport').textContent='Copy transfer code';if(session)drawCustom();
+}
+function typedLogin(nameBox='accName',passBox='accPass'){
+ const name=cleanName($(nameBox).value),pass=$(passBox).value;
+ if(name.length<3){accMsg('Usernames need 3 to 16 letters, numbers or _.');return}
+ if(pass.length<4){accMsg('Passwords need at least 4 characters.');return}
+ return {name,u:name.toLowerCase(),pass};
+}
+async function createAccount(){
+ const t=typedLogin('newName','newPass');if(!t||session)return;
+ if($('newPass2').value!==t.pass)return accMsg("The two passwords don't match.");
+ const all=accounts();if(Object.hasOwn(all,t.u))return accMsg('That username already exists on this device. Log in instead.');
+ const salt=Math.random().toString(36).slice(2),hash=await scramble(salt,t.pass);
+ const guest=progressKeys().map(k=>[k,get(k)]);
+ all[t.u]={name:t.name,salt,hash,avatar:randomAvatar()};set('breach-accounts',all);
+ if(!get('breach-accounts')?.[t.u])return accMsg("This browser is blocking saved data, so accounts can't work here.");
+ useAccount(t.u);guest.forEach(([k,v])=>set(k,v));
+ session='';guest.forEach(([k])=>{try{localStorage.removeItem(k)}catch(e){}});useAccount(t.u); // guest progress moves to the new account
+ $('newName').value='';go('');sfx('win');
+}
+async function logIn(){
+ const t=typedLogin();if(!t)return;
+ const a=Object.hasOwn(accounts(),t.u)&&accounts()[t.u];
+ if(!a||await scramble(a.salt,t.pass)!==a.hash)return accMsg(a?'Wrong password.':'No account with that name on this device. Create one, or import your transfer code.');
+ useAccount(t.u);$('accName').value='';go('');sfx('point');
+}
+const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const unpack=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+function exportAccount(){
+ const code=pack({...myAccount(),data:Object.fromEntries(progressKeys().map(k=>[k,get(k)]))});
+ $('exportCode').value=code;$('exportCode').hidden=false;$('exportCode').select();
+ try{navigator.clipboard.writeText(code).then(()=>$('accExport').textContent='Copied!',()=>{})}catch(e){}
+}
+// only accept the shapes the game itself writes
+function cleanProgress(k,v){
+ const num=n=>Number.isFinite(n)&&n>=0?n:0,keys=a=>Array.isArray(a)?a.filter(x=>Object.hasOwn(GAMES,x)):[];
+ if(k==='breach-profile')return {xp:num(v?.xp),day:String(v?.day||''),done:keys(v?.done),streak:num(v?.streak),last:String(v?.last||'')};
+ if(k==='breach-galaxy')return {won:keys(v?.won)};
+ if(k==='breach-petty')return {room:Math.floor(num(v?.room)),deaths:Math.floor(num(v?.deaths)),best:v?.best==null?null:Math.floor(num(v.best)),paid:!!v?.paid};
+ return num(v);
+}
+let replaceAsk='';
+async function importAccount(){
+ const t=typedLogin();if(!t||session)return;
+ let c;try{c=unpack($('importCode').value)}catch(e){}
+ if(!c||typeof c.name!=='string'||typeof c.hash!=='string'||typeof c.salt!=='string')return accMsg("That transfer code doesn't look right. Copy the whole thing.");
+ if(c.name.toLowerCase()!==t.u||await scramble(c.salt,t.pass)!==c.hash)return accMsg("The username or password doesn't match this code.");
+ const all=accounts(),old=Object.hasOwn(all,t.u)&&all[t.u];
+ if(old){
+  if(await scramble(old.salt,t.pass)!==old.hash)return accMsg('A different account already uses that name on this device.');
+  if(replaceAsk!==$('importCode').value){replaceAsk=$('importCode').value;return accMsg('This replaces the progress saved for '+old.name+' on this device. Tap Import again to confirm.')}
+ }
+ all[t.u]={name:cleanName(c.name),salt:c.salt,hash:c.hash,avatar:cleanAvatar(c.avatar)};set('breach-accounts',all);
+ useAccount(t.u);
+ for(const k of progressKeys())try{localStorage.removeItem(slot(k))}catch(e){}
+ for(const [k,v] of Object.entries(c.data||{}))if(PROGRESS.test(k))set(k,cleanProgress(k,v));
+ reload();replaceAsk='';$('accName').value='';go('');sfx('win');
+}
+$('toAccount').onclick=()=>go('account');$('accBack').onclick=()=>go('');
+$('accCreate').onclick=createAccount;$('accLogin').onclick=logIn;$('accImport').onclick=importAccount;
+$('accName').onkeydown=$('accPass').onkeydown=e=>{if(e.key==='Enter')logIn()};
+$('newName').onkeydown=$('newPass').onkeydown=$('newPass2').onkeydown=e=>{if(e.key==='Enter')createAccount()};
+$('newShow').onchange=e=>$('newPass').type=$('newPass2').type=e.target.checked?'text':'password';
+$('toSignup').onclick=()=>go('signup');$('toLogin').onclick=()=>go('account');
+$('accShow').onchange=e=>$('accPass').type=e.target.checked?'text':'password';
+$('accRandom').onclick=()=>{saveAvatar(randomAvatar());drawCustom()};
+$('accExport').onclick=exportAccount;
+$('accLogout').onclick=()=>{useAccount('');accountScreen();accMsg('Logged out. You are playing as a guest.')};
+// ---------- PETTY: a troll game where the interface itself cheats ----------
+const petty=()=>Object.assign({room:0,deaths:0,best:null,paid:false},get('breach-petty'));
+let pState=petty(),pFails=0;
+const pEl=(tag,text,cls,parent=$('pRoom'))=>{const e=document.createElement(tag);if(tag==='button'){e.type='button';e.className='btn'}if(text!=null)e.textContent=text;if(cls)e.classList.add(...cls.split(' '));parent.append(e);return e};
+const pSay=(t,face='😈')=>{$('pSay').textContent=t;$('pFace').textContent=face};
+function drawPetty(){const p=petty();$('pettyBest').textContent=p.best!=null?`Beaten. Fewest fails: ${p.best}`:p.room?`You are on room ${p.room+1} of ${ROOMS.length}`:'10 rooms. You will lose your temper.'}
+const CHECKPOINTS=[0,4,7];
+let pLast={};
+// pick a different version of a room than the one seen last time, so memorised answers stop working
+const variant=(key,list)=>{let n=rand(list.length);if(n===pLast[key])n=(n+1)%list.length;pLast[key]=n;return list[n]};
+const ROOMS=[
+{run(win,die){
+ const v=variant(0,[['Easy one to start. Just press ','continue','.'],['Easy one. Press ','this',' to continue.'],['Press ','me',' to continue. Not that. Me.']]),line=$('pSay');
+ line.textContent=v[0];const w=pEl('button',v[1],'word',line);w.className='word';w.dataset.win='';line.append(v[2]);w.onclick=win;
+ pEl('button','CONTINUE','primary').onclick=()=>die('You trusted a big shiny button. In room ONE.');
+ return {hint:'Read my sentence again. One word in it is a button.',lie:'Press CONTINUE twice, quickly.'}}},
+{run(win,die,tap){
+ pSay('Loading. Please be patient.');const b=pEl('div',null,'pbar'),i=pEl('i',null,null,b),extra=pEl('div');let p=0,stage=0;
+ tap(()=>{if(p>8)die(p>90?'AT '+Math.floor(p)+'%. You were SO close.':'You touched it. Now it has stage fright.')});
+ (function step(){
+  p+=stage?3:2;i.style.width=Math.min(p,100)+'%';
+  if(p>=99&&stage===0){stage=1;pSay('99%. TAP CONFIRM to finish!','😇');pEl('button','CONFIRM','primary',extra);return later(step,2600)}
+  if(stage===1){stage=2;p=55;extra.replaceChildren();pEl('button','RETRY','red',extra);pSay('ERROR! Download failed. Tap RETRY or lose everything!','😱');return later(step,2400)}
+  if(p>=100)return win();later(step,110)})();
+ return {hint:'Patient means patient. No matter what pops up.',lie:'Tap CONFIRM at exactly 99%.'}}},
+{run(win,die){
+ pSay('Catch me. I bet you cannot.');const b=pEl('button','CATCH ME','run primary');b.dataset.win='';let n=0,lonely=false,idle=0;
+ const at=(x,y)=>{b.style.left=x+'px';b.style.top=y+'px'};
+ const flee=()=>{if(lonely)return;n++;at(rand(Math.max(1,$('pRoom').clientWidth-b.offsetWidth)),rand(300-b.offsetHeight));
+  if(n===5)pSay('Faster! You almost had it!','🤭');if(n===12)pSay('Twelve tries. I am having a lovely day.','😂');if(n===25)pSay('You will NEVER catch me by chasing.','🥱');
+  clearTimeout(idle);idle=later(()=>{lonely=true;b.textContent='hello?';at(($('pRoom').clientWidth-b.offsetWidth)/2,130);pSay('You stopped playing with me? ...Fine. Press me.','🥺');
+   later(()=>{lonely=false;b.textContent='CATCH ME';pSay('Too slow! Chase me again!')},2200)},3500)};
+ b.onpointerdown=e=>{if(!lonely){e.preventDefault();flee()}};b.onpointerenter=e=>{if(e.pointerType==='mouse')flee()};b.onclick=()=>{if(lonely)win();else flee()};
+ at(100,130);
+ return {hint:'I love attention. What happens if you stop giving me any?',lie:'Tap faster. Much faster.'}}},
+{run(win,die){
+ const v=variant(3,[['The password is: incorrect','incorrect'],['Type nothing, then press UNLOCK.',''],['The password is your password. Type it: your password','your password'],['The password is not "banana". Type the password.','not "banana"']]);
+ pSay(v[0]);const box=pEl('input');box.maxLength=24;box.autocomplete='off';box.setAttribute('autocapitalize','off');box.setAttribute('aria-label','Password');
+ const go=()=>{const val=box.value.trim().toLowerCase().replace(/[\u201c\u201d]/g,'"');if(val===v[1])win();else die(val==='password'?'"password"? REALLY?':'Wrong. I told you the password. Out loud.')};
+ box.onkeydown=e=>{if(e.key==='Enter')go()};const u=pEl('button','UNLOCK','primary');u.dataset.win='';u.onclick=go;box.dataset.answer=v[1];
+ return {hint:'Take my sentence very, very literally.',lie:'The password is 1234.'}}},
+{run(win,die){
+ pSay('Watch the SAFE door. Do not blink.');const stage=pEl('div',null,'shell'),spot=[0,1,2],safe=rand(3);let ready=false;
+ const doors=spot.map(k=>{const d=pEl('button',k===safe?'SAFE':'DOOM','door',stage);d.style.left=k*34+'%';if(k===safe)d.dataset.win='';return d});
+ let n=0;
+ const mix=()=>{if(n++===7){ready=true;return pSay('Which one was it? No pressure.','🙂')}
+  const a=rand(3),b=(a+1+rand(2))%3;[spot[a],spot[b]]=[spot[b],spot[a]];doors.forEach((d,k)=>d.style.left=spot[k]*34+'%');later(mix,330)};
+ later(()=>{doors.forEach(d=>d.textContent='?');later(mix,350)},1100);
+ doors.forEach((d,k)=>d.onclick=()=>{
+  if(!ready)return;if(k!==safe)return die('DOOM. You were not even watching.');
+  ready=false;stage.remove();pSay('Are you sure you do NOT want to switch doors?','🤨');
+  const row=pEl('div',null,'row'),yes=pEl('button','YES','primary',row),no=pEl('button','NO','primary',row);yes.dataset.win='';
+  if(rand(2))row.prepend(no);yes.onclick=win;no.onclick=()=>die('"No" means you DO want to switch. You switched into DOOM.')});
+ return {hint:'Follow one door with your eyes. Then read my question slowly.',lie:'It is always the middle door.'}}},
+{run(win,die){
+ pSay('Whatever you do, do NOT press the red button.');
+ const safe=pEl('button','SAFE EXIT','primary'),red=pEl('button','DO NOT PRESS','red');red.dataset.win='';let on=false;
+ safe.onclick=()=>die('Since when are MY exits safe?');
+ red.onclick=()=>{if(on)return die('I said do NOT press it again. This time I meant it!');on=true;
+  pSay('...Okay. Now do NOT press it again.','😳');red.textContent='PRESS ME';
+  later(()=>pSay('I was joking. Press it again to finish.','😇'),2000);later(()=>pSay('HELLO? PRESS IT!','😤'),4000);later(win,6500)};
+ return {hint:'I lie once. Then, just once, I tell the truth.',lie:'Press SAFE EXIT very gently.'}}},
+{run(win,die){
+ pSay('Close my advert to continue.');const w=pEl('div',null,'pop'),n=pEl('nav',null,null,w);
+ const mini=pEl('button','_',null,n),max=pEl('button','▢',null,n),x=pEl('button','✕','red',n);pEl('p','HOT SINGLE FIREWALLS in your area!',null,w);
+ mini.setAttribute('aria-label','Minimise');max.setAttribute('aria-label','Maximise');x.setAttribute('aria-label','Close');mini.dataset.win='';
+ shuffle([mini,max,x]).forEach(b=>n.append(b));
+ let xs=0,dodged=false;x.onclick=()=>{if(++xs>2)return die('Three times. THE. X. DOES. NOT. WORK.');pEl('p','Another advert! You are welcome.',null,w);pSay('Keep clicking that X. I get paid per click.','🤑')};
+ max.onclick=()=>die('You made the advert BIGGER. On purpose.');
+ mini.onclick=()=>{if(dodged)return win();dodged=true;pSay('Hey! Hands off that one!','😠');n.append(mini);if(n.firstChild===x)n.prepend(max)};
+ return {hint:'Not the X. Not the big one. And I flinch once.',lie:'The X works on the fourth click.'}}},
+{run(win,die){
+ pSay('🏆 YOU WIN! Game over. Thanks for playing!','🥳');const t=pEl('button','🏆','big');t.setAttribute('aria-label','Trophy');t.dataset.win='';
+ const again=pEl('button','PLAY AGAIN','primary');again.onclick=()=>die('Did you really think that was the end? With 3 rooms left?');
+ t.onclick=()=>{$('pRoom').replaceChildren();pSay('Ugh, you found it. Saving your progress...','😒');const b=pEl('div',null,'pbar'),i=pEl('i',null,null,b);let p=0;
+  (function step(){p+=4;i.style.width=p+'%';if(p<96)return later(step,80);
+   pSay('SAVE FAILED. All progress will be lost.','💀');const r=pEl('button','RESTART GAME','red');r.onclick=()=>die('There was no error. You just restarted yourself.');
+   const no=pEl('button','no thanks','tiny');no.dataset.win='';no.onclick=win})()};
+ return {hint:'Winning screens can be clicked. Scary errors can be refused.',lie:'Press PLAY AGAIN to collect your prize.'}}},
+{run(win,die,tap){
+ pSay('Survive 10 seconds. Press NOTHING.');tap(()=>die('You had ONE job. The job was NOTHING.'));
+ const clock=pEl('strong','10'),box=pEl('div');let t=10;
+ const lures={9:['FREE XP'],7:['SKIP TO THE END'],5:['I am lonely'],3:['SESSION EXPIRED: TAP TO STAY'],1:['YOU SURVIVED! NEXT ROOM']};
+ (function step(){if(t<=0)return win();if(lures[t]){box.replaceChildren();pEl('button',lures[t][0],t===3?'red':'primary',box)}clock.textContent=t--;later(step,1000)})();
+ return {hint:'Every single button is a lie. Even the good news.',lie:'Only the last button is safe.'}}},
+{run(win,die){
+ pSay('Last room. Hold the button until the bar is full.');const bar=pEl('div',null,'pbar'),i=pEl('i',null,null,bar),b=pEl('button','HOLD ME','primary');let held=false,p=0,dropped=false;
+ b.dataset.win='';b.style.touchAction='none';b.oncontextmenu=e=>e.preventDefault();
+ const lines={20:'Okay, you can let go now.',45:'Seriously, DONE! Let go!',70:'Your finger looks so tired...',92:'ERROR: release NOW to save progress!'};
+ const step=()=>{if(!held)return;p+=1;if(p===88&&!dropped){dropped=true;p=30;pSay('Oops. I dropped your progress. 😘','😏')}else if(lines[p])pSay(lines[p],'😇');i.style.width=p+'%';
+  if(p>=100){held=false;return win()}later(step,75)};
+ const down=()=>{if(!held){held=true;step()}},up=()=>{if(held){held=false;die('You let go at '+p+'%. AT THE LAST ROOM.')}};
+ b.onpointerdown=e=>{b.setPointerCapture?.(e.pointerId);down()};b.onpointerup=b.onpointercancel=up;
+ b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down()}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();up()}};
+ return {hint:'Only the bar tells the truth. Even when it goes backwards.',lie:'Let go at the error message.'}}}
+];
+let pTap=null;
+function pettyRoom(){
+ stop();pTap=null;$('pRoom').replaceChildren();
+ const n=pState.room,room=ROOMS[n];
+ $('pCount').textContent=`ROOM ${n+1} OF ${ROOMS.length} · FAILS ${pState.deaths}`;
+ pSay('');
+ const run=id;let over=false;
+ const win=()=>{if(over||run!==id)return;over=true;pTap=null;pFails=0;sfx('point');pState.room++;
+  if(pState.room>=ROOMS.length)return pettyWin();
+  set('breach-petty',pState);$('pRoom').replaceChildren();pSay(['Lucky.','That one was a warm-up.','I let you have that.','Ugh. Fine.'][rand(4)],'😒');later(pettyRoom,1100)};
+ const die=t=>{if(over||run!==id)return;over=true;pTap=null;pFails++;pState.deaths++;const back=CHECKPOINTS.filter(c=>c<=n).pop();pState.room=back;set('breach-petty',pState);shake();stop();$('pRoom').replaceChildren();pSay(t,'🤣');
+  pEl('strong',back<n?`BACK TO ROOM ${back+1}`:variant("taunt",['SKILL ISSUE','AGAIN?','LOL','SO CLOSE (no)']));later(pettyRoom,2200)};
+ const tips=room.run(win,die,f=>later(()=>{if(!over)pTap=f},600));
+ $('pHint').textContent=pFails>=6?'Real hint (promise): '+tips.hint:pFails>=3?'Hint: '+tips.lie:'';
+}
+function pettyWin(){
+ const d=pState.deaths,first=!pState.paid;stop();$('pRoom').replaceChildren();
+ pState.best=pState.best==null?d:Math.min(d,pState.best);pState.room=0;pState.deaths=0;pState.paid=true;
+ if(first){prof.xp+=150;set('breach-profile',prof)}
+ set('breach-petty',pState);sfx('win');if(nyOn())fireworks(4);
+ $('pCount').textContent='YOU BEAT PETTY';$('pHint').textContent='';
+ pSay(`Fine. You win. For real this time. Fails: ${d}. Best: ${pState.best}.${first?' +150 XP.':''}`,'😭');
+ pEl('button','Play again','primary').onclick=()=>{pFails=0;pettyRoom()};
+}
+function pettyOpen(){show('petty');pState=petty();pFails=0;theme('warden');pettyRoom()}
+$('petty').addEventListener('pointerdown',e=>{if(pTap&&!e.target.closest('#pBack'))pTap()},true);
+$('toPetty').onclick=()=>go('petty');$('pBack').onclick=()=>go('');
 const boot=d=>{level=d.level??1;route()};
 window.claude?.hot?.snapshot(()=>({level}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
