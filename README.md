@@ -1,10 +1,10 @@
 # Breach Trainer
 
-A browser game of 21 fictional "hacking" mini-games for practising reaction time, memory and puzzle solving. Each has Rookie, Hacker and Elite levels, and a Gauntlet plays all of them in a row. Wins earn XP toward five ranks, and a daily challenge of three games builds a streak.
+A browser game of 23 fictional "hacking" mini-games for practising reaction time, memory and puzzle solving. Each has Rookie, Hacker and Elite levels, and a Gauntlet plays all of them in a row. Wins earn XP toward five ranks, and a daily challenge of three games builds a streak.
 
 **Reaction and timing:** Firewall Reflex, Kill Switch, Arrow Override, Packet Intercept, Firewall Dodge, Virus Swat, Match Strike, Signal Lock, Sonar Sweep
 
-**Focus and memory:** Code Scan, Memory Dump, Color Override, Ghost Nodes
+**Focus and memory:** Code Scan, Memory Dump, Color Override, Ghost Nodes, Word Sniper, Null Pointer
 
 **Puzzles:** Cipher Rotor, Tile Slide, Circuit Rewire, Lockdown, Password Decrypt, Twin Mind, Crack the PIN
 
@@ -29,6 +29,10 @@ A troll game: 10 rooms against a firewall that cheats, with checkpoints and misl
 ## New Year event
 
 On 31 December and 1 January the menu shows a countdown, fireworks and the Midnight Breach challenge.
+
+## Word Sniper and Null Pointer
+
+Word Sniper: highlight 5-6 target words hidden in a wall of scrambled text, then press Enter. Null Pointer: patch memory leaks before they spread from cell to cell across a grid.
 
 ## Run it
 

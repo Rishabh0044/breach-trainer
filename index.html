@@ -83,7 +83,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div class="levels" id="tabs"></div>
 <div id="map"></div>
 <div id="cards"></div>
-<button class="btn" id="full" style="width:100%;margin-top:18px">Gauntlet: play all 21 in a row</button>
+<button class="btn" id="full" style="width:100%;margin-top:18px">Gauntlet: play all 23 in a row</button>
 </section>
 
 <section id="intro" hidden>
@@ -391,7 +391,16 @@ body.festive h1{background-image:linear-gradient(100deg,#ffd166,#fff 35%,#ff6ad5
 #pRoom .pop{width:240px;border:2px solid var(--line);border-radius:12px;background:#140f38;padding:10px}#pRoom .pop nav{display:flex;justify-content:flex-end;gap:6px}#pRoom .pop nav button{width:40px;height:36px;padding:0}
 #pRoom input{font:700 18px Orbitron,sans-serif;text-align:center;background:#05030f;color:var(--ink);border:2px solid var(--cy);border-radius:12px;padding:10px;width:80%;box-sizing:border-box}
 #pRoom .row{display:flex;gap:14px}#pRoom .door{width:110px;height:170px;font-size:16px}#pRoom .big{font-size:60px;background:none;border:0;padding:0}#pRoom .tiny{font-size:11px;padding:3px 8px;opacity:.55}#pRoom strong{font:900 22px Orbitron,sans-serif}
-#pRoom .shell{position:relative;width:100%;height:170px}#pRoom .shell .door{position:absolute;top:0;width:32%;transition:left .28s}
+#pRoom .shell{position:relative;width:100%;height:170px}#pRoom .shell .door{position:absolute;top:0;width:32%;transition:left .6s}
+#game[data-g=snipe]{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}#game[data-g=snipe]::before,#game[data-g=snipe]::after{display:none!important}
+#board.snipe{display:block;user-select:none}.snipe .wanted{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font:700 17px monospace;color:var(--amber)}
+.snipe .wanted b.hit{text-decoration:line-through;color:var(--go);opacity:.6}
+.snipe .dump{user-select:text;-webkit-user-select:text;font:16px/2.1 monospace;word-spacing:6px;text-align:justify;margin:14px 0;cursor:text;color:var(--ink)}
+.snipe .dump span{white-space:nowrap;user-select:text;-webkit-user-select:text}.snipe .dump span.hit{color:var(--go)}.snipe .dump ::selection{background:var(--cy);color:#05030f}.snipe>button{display:block;margin:0 auto}
+#board.nullgrid{display:grid;gap:7px}#board.nullgrid .cell{aspect-ratio:1;font-size:0;transition:background .15s,box-shadow .15s}
+#board.nullgrid .cell.bad{background:#ff2e4d!important;box-shadow:0 0 14px #ff2e4d99;animation:leakpulse .5s ease-in-out infinite alternate}
+#board.nullgrid .cell.dead{background:#2a0a14!important;box-shadow:none;animation:none;border-color:#551}
+@keyframes leakpulse{from{transform:scale(1)}to{transform:scale(.88)}}
 /* result screen */
 #end{overflow:hidden;padding:30px 16px}
 #score{font-size:44px;padding:18px 0}#end.lost #score{color:var(--bad);text-shadow:0 0 24px var(--bad)}
@@ -416,6 +425,8 @@ const GAMES={
  sonar:{name:'Sonar Sweep',tip:'A radar sweep turns. Tap each contact the moment it flashes. An early tap, a missed flash or a third mistake fails. Get 12 contacts.',time:[40,34,28],run:sonarSweep},
  koi:{name:'Koi Pond',tip:'Drop food before it spoils, and you only have so much. Koi swim to the nearest pellet. Blue rival koi race you for food: if they eat first, that is a mistake. Feed every koi before time runs out. 3 mistakes fails.',time:[45,35,25],run:koiPond},
  lock:{name:'Signal Lock',tip:'Land 15 locks by stopping the needle in the green arc. Space or tap.',time:[20,20,20],run:lock},
+ nullptr:{name:'Null Pointer',tip:'Cells leak and spread. Patch a leak before it reaches a neighbour, or patch the neighbour first to block it.',time:[55,45,38],run:nullptr},
+ snipe:{name:'Word Sniper',tip:'Find each target word in the scrambled text. Highlight it, then press Enter. 3 lives.',time:[120,90,70],run:snipe},
  scan:{name:'Code Scan',tip:'Find 4 target codes.',time:[40,30,20],run:scan},
  memory:{name:'Memory Dump',tip:'Watch the sequence, then repeat it. It grows by one each round.',time:[45,40,35],run:memory},
  color:{name:'Color Override',tip:'Answer 6 times with the colour of the ink, not the word. Keys 1 to 4.',time:[20,20,20],run:color},
@@ -427,6 +438,8 @@ const GAMES={
  pin:{name:'Crack the PIN',tip:'Guess the secret code. No digit repeats. GREEN: right digit, right spot. YELLOW: in the code, wrong spot. GREY: not in the code.',time:[150,120,90],run:pin}
 };
 const ICONS={
+nullptr:'M4 4h16v16H4zM4 10h16M10 4v16M4 16h4M16 4v4',
+snipe:'M3 6h18M3 11h6M3 16h5M13 11h8v6h-8zM17 19v2',
 reflex:'M13 2L4 14h7l-1 8 10-13h-7z',kill:'M12 3v9M7 6a8 8 0 1 0 10 0',arrows:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
 packets:'M12 2l8 4.5v11L12 22l-8-4.5v-11zM4 6.5l8 4.5 8-4.5M12 11v11',lock:'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8',
 scan:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',memory:'M7 7h10v10H7zM10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3',
@@ -491,7 +504,7 @@ drawMute();
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#board,#aPads button,.card,.planet,.levels,.btn:not(#mute)'))sfx('tap')},true);
 addEventListener('keydown',e=>{if(!e.repeat&&e.key!=='Escape'&&!$('game').hidden)sfx('tap')},true);
 const shake=()=>{sfx('bad');const g=$('game');g.classList.remove('miss');void g.offsetWidth;g.classList.add('miss')};
-const CAT={reflex:'react',kill:'react',arrows:'react',packets:'react',dodge:'react',swat:'react',match:'react',lock:'react',sonar:'react',warden:'react',scan:'focus',memory:'focus',color:'focus',ghost:'focus',koi:'chill'};
+const CAT={reflex:'react',kill:'react',arrows:'react',packets:'react',dodge:'react',swat:'react',match:'react',lock:'react',sonar:'react',warden:'react',nullptr:'focus',snipe:'focus',scan:'focus',memory:'focus',color:'focus',ghost:'focus',koi:'chill'};
 const CATNAME={react:'reaction',focus:'focus',puzzle:'puzzle',chill:'chill'};
 const theme=k=>{for(const x of['game','intro','end']){$(x).dataset.cat=CAT[k]||'puzzle';$(x).dataset.g=k}$('game').classList.remove('miss')};
 const icon=k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
@@ -531,7 +544,7 @@ function drawProfile(){
 }
 const SECTORS=[
  {name:'NEON BELT',h:320,games:['reflex','lock','scan','rotor','swat']},
- {name:'MEMORY NEBULA',h:195,games:['arrows','memory','color','match','sonar']},
+ {name:'MEMORY NEBULA',h:195,games:['arrows','memory','color','match','sonar','snipe','nullptr']},
  {name:'CIPHER RING',h:42,games:['packets','circuit','ghost','decrypt','slide']},
  {name:'THE DARK RIM',h:265,games:['kill','dodge','lockdown','twin','pin']}
 ];
@@ -562,7 +575,7 @@ function planet(k,hue,locked){
 }
 function drawMap(){
  const panel=(cls,title,note,nodes)=>{const d=document.createElement('div');d.className='sector '+cls;d.innerHTML=`<h3>${title}</h3><p>${note}</p>`;const o=document.createElement('div');o.className=cls==='core'?'':'orbit';o.append(...nodes);d.append(o);return d};
- const list=SECTORS.map((x,i)=>panel('',x.name,isOpen(i)?`${wins(i)} of 5 planets secured${wins(i)<NEED?`. Secure ${NEED} to move on.`:''}`:`Locked. Secure ${NEED} planets in ${SECTORS[i-1].name}.`,x.games.map(k=>planet(k,x.h,!isOpen(i)))));
+ const list=SECTORS.map((x,i)=>panel('',x.name,isOpen(i)?`${wins(i)} of ${x.games.length} planets secured${wins(i)<NEED?`. Secure ${NEED} to move on.`:''}`:`Locked. Secure ${NEED} planets in ${SECTORS[i-1].name}.`,x.games.map(k=>planet(k,x.h,!isOpen(i)))));
  list.push(panel('core','WARDEN CORE',galaxy.won.includes('warden')?'WARDEN is defeated. Come back for a faster time.':coreOpen()?'The core is exposed. End this.':'Locked. Clear a path through all four sectors.',[planet('warden',350,!coreOpen())]));
  list.push(panel('moon','REST MOON','Always open. Feed the koi and breathe.',[planet('koi',160,false)]));
  list.at(-1).querySelector('.planet').style.gridColumn='3/span 2';
@@ -693,6 +706,94 @@ function lock(){
  keys=e=>{if((e.code==='Space'||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}};
  function spin(t){if(run!==id)return;angle=(angle+dir*speed*Math.min(t-last,50)/1000+360)%360;last=t;$('needle').setAttribute('transform',`rotate(${angle})`);raf=requestAnimationFrame(spin)}
  draw();raf=requestAnimationFrame(spin);
+}
+// ---------- Word Sniper: select the target words out of a wall of garbage ----------
+let sniped=null;
+const tokenPicked=()=>{ // the scrambled words the current highlight touches
+ const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return [];const r=sel.getRangeAt(0);
+ return [...document.querySelectorAll('#board .dump span')].filter(el=>{const t=el.firstChild,all=document.createRange();all.selectNodeContents(t);
+  return r.compareBoundaryPoints(Range.END_TO_START,all)<0&&r.compareBoundaryPoints(Range.START_TO_END,all)>0});
+};
+document.addEventListener('selectionchange',()=>{const p=tokenPicked();if(p.length)sniped=p});
+// ---------- Null Pointer: patch memory leaks before they spread cell to cell ----------
+function nullptr(){
+ const run=id,n=[5,6,7][level],board=$('board'),goal=[16,24,34][level];
+ let gap=[1050,820,620][level],patched=0,alive=0,over=false;
+ const state=Array(n*n).fill(0); // 0 clean, 1 leaking, 2 dead (spread twice, unrecoverable this round)
+ board.style.gridTemplateColumns=`repeat(${n},1fr)`;board.className='nullgrid';
+ const cells=Array.from({length:n*n},(_,i)=>{const b=document.createElement('button');b.className='cell leak';b.type='button';board.append(b);b.onpointerdown=e=>{e.preventDefault();hit(i)};return b});
+ const nbrs=i=>{const x=i%n,y=(i/n)|0,out=[];if(x>0)out.push(i-1);if(x<n-1)out.push(i+1);if(y>0)out.push(i-n);if(y<n-1)out.push(i+n);return out};
+ const paint=i=>cells[i].classList.toggle('bad',state[i]===1),paintDead=i=>cells[i].classList.toggle('dead',state[i]===2);
+ const status=()=>say(`Patched ${patched}/${goal}   |   Leaking now: ${alive}`);
+ function spread(i){
+  if(run!==id||over||state[i]!==1)return;
+  const open=nbrs(i).filter(j=>state[j]===0);
+  if(!open.length){state[i]=2;paint(i);paintDead(i);alive--;sfx('bad');if(checkLose())return;return status()}
+  const j=open[rand(open.length)];state[j]=1;paint(j);alive++;sfx('bad');
+  later(()=>spread(j),gap);
+  status();
+ }
+ function seed(){
+  if(run!==id||over)return;
+  const clean=state.reduce((a,v,i)=>v===0?(a.push(i),a):a,[]);
+  if(clean.length){const i=clean[rand(clean.length)];state[i]=1;paint(i);alive++;later(()=>spread(i),gap);status()}
+  gap=Math.max(260,gap*.965);later(seed,900+rand(700));
+ }
+ function checkLose(){
+  if(state.filter(v=>v===2).length>Math.floor(n*n*.4)){over=true;return later(()=>finish(false,'Too many cells corrupted beyond repair.'),700),true}
+  return false;
+ }
+ function hit(i){
+  if(run!==id||over)return;
+  if(state[i]===1){state[i]=0;paint(i);alive--;patched++;sfx('point');
+   if(patched>=goal){over=true;return later(()=>finish(true,'Contained every leak.'),500)}
+   return status();
+  }
+  if(state[i]===0)return; // clean cell, no penalty for a miss-tap
+  sfx('bad'); // already dead, nothing to patch
+ }
+ status();seed();
+}
+function snipe(){
+ const run=id,board=$('board'),goal=[5,5,6][level];let lives=3,found=0,over=false;sniped=null;
+ const U='ABCDEFGHJKLMNPQRSTUVWXYZ',L='abcdefghijkmnopqrstuvwxyz',D='23456789',X='!@#$%&*?+=^~';
+ const one=set=>set[rand(set.length)];
+ const junk=()=>shuffle([one(U),one(L),one(D),one(X),...Array.from({length:2+rand(5)},()=>one(U+L+D+X))]).join('');
+ // every target mixes capitals, small letters, a number and a symbol
+ const swaps={a:'4',e:'3',i:'1',o:'0'};
+ const targets=shuffle(['Rocket','Falcon','Cipher','Meteor','Dragon','Planet','Shadow','Vector','Matrix','Comet','Nebula','Photon','Kernel','Galaxy']).slice(0,goal).map(w=>{
+  const i=w.slice(1).search(/[aeio]/)+1;w=w.slice(0,i)+swaps[w[i]]+w.slice(i+1);const at=2+rand(w.length-2);return w.slice(0,at)+one(X)+w.slice(at)});
+ // look-alikes differ by a single character
+ const fake=w=>{const a=[...w];let i,c;do{i=rand(a.length);const set=/[A-Z]/.test(a[i])?U:/[a-z]/.test(a[i])?L:/\d/.test(a[i])?D:X;c=one(set)}while(c===a[i]);a[i]=c;return a.join('')};
+ const words=[...targets];
+ for(let n=0;n<[0,1,2][level];n++)for(const t of targets){let f;do f=fake(t);while(words.includes(f));words.push(f)}
+ while(words.length<[55,75,95][level])words.push(junk());
+ board.classList.add('snipe');
+ const list=document.createElement('div');list.className='wanted';
+ const chips=targets.map(t=>{const c=document.createElement('b');c.textContent=t;list.append(c);return c});
+ const dump=document.createElement('p');dump.className='dump';
+ shuffle(words).forEach(w=>{const el=document.createElement('span');el.textContent=w;dump.append(el,' ')});
+ const enter=document.createElement('button');enter.type='button';enter.className='btn primary';enter.textContent='ENTER ⏎';
+ board.append(list,dump,enter);
+ const status=m=>say(`${m}   ${found}/${goal}   |   Lives: ${'■'.repeat(lives)}`);
+ status('Highlight a target, then press Enter.');
+ function check(picked){
+  if(run!==id||over)return;
+  if(!picked.length)return status('Nothing highlighted yet.');
+  if(picked.length>1)return status('Highlight just one word.');
+  const el=picked[0],i=targets.indexOf(el.textContent);getSelection().removeAllRanges();sniped=null;
+  if(i>=0&&!el.classList.contains('hit')){
+   el.classList.add('hit');chips[i].classList.add('hit');found++;sfx('point');
+   if(found===goal){over=true;status('All targets found!');return later(()=>finish(true,'Every word sniped.'),600)}
+   return status('Got it!');
+  }
+  if(i>=0)return status('You already found that one.');
+  lives--;status('Wrong word!');
+  if(!lives){over=true;later(()=>finish(false,'Out of lives.'),900)}
+ }
+ enter.onpointerdown=e=>e.preventDefault();
+ enter.onclick=()=>{const now=tokenPicked();check(now.length?now:(sniped||[]).filter(el=>el.isConnected))};
+ keys=e=>{if(e.key==='Enter'){e.preventDefault();if(!e.repeat)check(tokenPicked())}};
 }
 function memory(){
  const run=id,flash=[520,380,260][level],goal=[5,6,7][level],seq=[];let pos=0,open=false;
@@ -1841,15 +1942,15 @@ const ROOMS=[
  pSay('Watch the SAFE door. Do not blink.');const stage=pEl('div',null,'shell'),spot=[0,1,2],safe=rand(3);let ready=false;
  const doors=spot.map(k=>{const d=pEl('button',k===safe?'SAFE':'DOOM','door',stage);d.style.left=k*34+'%';if(k===safe)d.dataset.win='';return d});
  let n=0;
- const mix=()=>{if(n++===7){ready=true;return pSay('Which one was it? No pressure.','🙂')}
-  const a=rand(3),b=(a+1+rand(2))%3;[spot[a],spot[b]]=[spot[b],spot[a]];doors.forEach((d,k)=>d.style.left=spot[k]*34+'%');later(mix,330)};
- later(()=>{doors.forEach(d=>d.textContent='?');later(mix,350)},1100);
+ const mix=()=>{if(n++===3){ready=true;return pSay('Which one was it? No pressure.','🙂')}
+  const a=rand(3),b=(a+1+rand(2))%3;[spot[a],spot[b]]=[spot[b],spot[a]];doors.forEach((d,k)=>d.style.left=spot[k]*34+'%');later(mix,850)};
+ later(()=>{doors.forEach(d=>d.textContent='?');later(mix,600)},2200);
  doors.forEach((d,k)=>d.onclick=()=>{
   if(!ready)return;if(k!==safe)return die('DOOM. You were not even watching.');
-  ready=false;stage.remove();pSay('Are you sure you do NOT want to switch doors?','🤨');
+  ready=false;stage.remove();pSay('Good eye. Do you want to KEEP this door?','🤨');
   const row=pEl('div',null,'row'),yes=pEl('button','YES','primary',row),no=pEl('button','NO','primary',row);yes.dataset.win='';
-  if(rand(2))row.prepend(no);yes.onclick=win;no.onclick=()=>die('"No" means you DO want to switch. You switched into DOOM.')});
- return {hint:'Follow one door with your eyes. Then read my question slowly.',lie:'It is always the middle door.'}}},
+  if(rand(2))row.prepend(no);yes.onclick=win;no.onclick=()=>die('You gave away the SAFE door. On purpose.')});
+ return {hint:'Watch only the SAFE door while it moves. Then keep it.',lie:'It is always the middle door.'}}},
 {run(win,die){
  pSay('Whatever you do, do NOT press the red button.');
  const safe=pEl('button','SAFE EXIT','primary'),red=pEl('button','DO NOT PRESS','red');red.dataset.win='';let on=false;
